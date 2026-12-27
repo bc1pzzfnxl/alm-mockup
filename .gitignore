@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.lat-build
+node_modules/
+dist/
+coverage/
+*.tgz
+.env
+.env.*
+!.env.example
+lat.md/.cache/
+.wish/
