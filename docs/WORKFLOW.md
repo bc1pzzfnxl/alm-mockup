@@ -18,14 +18,14 @@ Chaque phase se termine par un livrable vérifiable. Les commandes sont données
 
 ## Vue d'ensemble
 
-| Phase                          | Objectif                                                                    | Livrable                                                                                                   | Statut                                                          |
-| ------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                | Terminé                                                         |
-| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`) |
-| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | Coquille (sidebar + barre du haut), routes des deux niveaux, seed typé, `docs/SCREENS.md`                  | À démarrer                                                      |
-| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW, puis les corrections                                         | À lancer à la fin de la Phase 2                                 |
-| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Corrections, revue `code-review`, `retro`, ADR et docs à jour                                              | En continu                                                      |
-| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                          | Livrables de fin de Phase 2 et après                            |
+| Phase                          | Objectif                                                                    | Livrable                                                                                                              | Statut                                                          |
+| ------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                           | Terminé                                                         |
+| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes            | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`) |
+| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | 20 routes statiques + `/items/[key]` (26 pages d'items) + 404, store en mémoire, `docs/SCREENS.md`, `docs/HANDOFF.md` | Terminé                                                         |
+| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW, puis les corrections                                                    | Prochaine étape                                                 |
+| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Corrections, revue `code-review`, `retro`, ADR et docs à jour                                                         | En continu                                                      |
+| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                                     | `docs/HANDOFF.md` livré                                         |
 
 ## Phase 0 — Cadrage
 
@@ -209,6 +209,17 @@ Un fichier de route (`src/app/<route>/page.tsx`) reste mince : il choisit un blo
 - **La carte des routes.** `docs/SCREENS.md` décrit, pour chaque route, les composants utilisés, les données du seed lues et le branchement backend prévu. On le met à jour à chaque route ajoutée ou modifiée.
 - **Deux niveaux de profondeur** (ADR 0006) : les routes de **niveau 1** sont finies et interactives ; celles de **niveau 2** existent réellement, dans la même coquille, avec un contenu plus léger que tu étofferas.
 
+### Ce qui a été livré en Phase 2
+
+- **Routes** : 20 routes statiques + `/items/[key]` (pré-rendue pour les 26 clés du seed) + `src/app/not-found.tsx`, dans le groupe `src/app/(app)/`. Trois listes s'ajoutent à la lettre de l'ADR 0006 — `/tasks`, `/defects`, `/test-cases` — pour que chaque carte KPI de l'accueil mène à une vraie liste (ADR 0007).
+- **Store en mémoire** : `src/components/alm/app-provider.tsx` (`AppProvider`, `useApp`) porte l'état modifiable (items, révisions, activité, documents, tests d'acceptation, sign-offs, personnes, projets, releases) et douze actions (créer, modifier, supprimer, déplacer, décider, inviter, planifier…) ; les sprints, GitLab, la spécification et le wiki restent des lectures statiques du seed. Les écritures datent de `DEMO_NOW` ; seul `panelo:theme` est persisté.
+- **Coquille et briques** : `app-shell.tsx` (barre du haut, sidebar navy en 4 groupes, rail replié à 68 px, tiroir mobile, palette ⌘K, dialogue New project) et les composants partagés `page-header.tsx`, `item-meta.tsx`, `person-avatar.tsx`, `ui.tsx` (`Panel`, `StatCard`, `ProgressBar`, `EmptyState`, `CardLabel`).
+- **Seed** : 26 items (6 exigences, 12 tâches, 3 défauts, 5 cas de test ; `TA-4` à `TA-44` dont `TA-15A`), 3 sprints, 3 releases, 11 révisions, 8 documents, 6 tests d'acceptation, 6 sign-offs, 2 dépôts GitLab (2 MR ouvertes, 7 commits), 6 sections de spécification, 5 pages de wiki, 17 entrées d'activité.
+- **Composants ajoutés** : primitives shadcn `badge`, `textarea`, `label`, `separator`, `skeleton`, `switch`, `command` (avec `button`, `input`, `dialog`, `input-group`), `sonner` (`sonner@2.0.8`) et `@outpacelabs/avatars`. Blocs Panelo réellement importés : `RecordsTable` (tables-2, 6 écrans), `PieChart`, `ThemeToggle`/`flipTheme` ; le reste de `src/components/panelo-ui/blocks/` est un kit de référence non importé.
+- **Deux fichiers Panelo patchés**, à relire avant tout `shadcn add --overwrite` : `records-table.tsx` (props `description` et `actions`, grappe Invite/Share conditionnée par `onShare`, lignes en `h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) et `sixteen/parts.tsx` (`getBoundingClientRect()` au lieu de `offsetHeight`).
+- **Bklit non installé** (ADR 0007) : les graphiques sont Panelo `PieChart` + SVG/CSS pilotés par les tokens ; `@bklit` reste déclaré.
+- **Vérifié** : captures de chaque route en clair, accueil en sombre, mobile 390×844 ; création d'une exigence (`TA-45`), palette ⌘K, thème sombre depuis Settings, approbation d'un sign-off, nouveau document, nouvelle release, recherche wiki ; `bun run check` (123 fichiers, 0 erreur), `bun run build` (50 pages statiques dont 26 pages d'items), `bun run lat:check`. Détail complet : `docs/SCREENS.md`.
+
 ### Ajouter un bloc Panelo
 
 ```bash
@@ -227,15 +238,15 @@ Les items `@panelo/<item>` sont l'édition **UI SDK** ; les noms en `-base` sont
 - chaque composant expose un état et des actions ;
 - avec `createAgent()` (depuis `@ui-sdk/react/agent`), un agent peut lire l'état des composants d'une page et appeler leurs actions — des contrôles « pilotables par agent ».
 
-En pratique : on garde les primitives UI SDK installées avec Panelo, on ne les remplace pas par des copies Base UI ou Radix, et on lit `node_modules/@ui-sdk/react/docs/llms.txt` avant de construire un contrôle personnalisé.
+En pratique : on garde les primitives UI SDK installées avec Panelo, on ne les remplace pas par des copies Base UI ou Radix, et on lit `node_modules/@ui-sdk/react/docs/llms.txt` avant de construire un contrôle personnalisé. Les primitives shadcn ajoutées en Phase 2 dans `src/components/ui/` (dont `command.tsx` pour la palette ⌘K, `dialog.tsx`, `switch.tsx`, `sonner.tsx`) suivent la même base UI SDK : même modèle état + actions, même thème par tokens.
 
 ### Cilo, Bklit UI et avatars : uniquement sur besoin concret
 
-| Besoin                                       | Source                                                    | Règle                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Un bloc shadcn absent de Panelo et de shadcn | **Cilo** (écarté)                                         | Cilo n'existe que pour Base UI et son registre refuse les projets UI SDK : il n'est pas enregistré dans `components.json` et a été écarté de la chaîne d'outils (ADR 0002). Composer le bloc à partir des primitives shadcn/ui (`src/components/ui/`) ; ne réintroduire Cilo ou Base UI qu'après une décision revue et un ADR. |
-| Un diagramme de Gantt ou une jauge           | **Bklit UI** (`@bklit/gantt-chart`, `@bklit/gauge-chart`) | Le registre `@bklit` est déclaré dans `components.json`, mais aucun graphique n'est encore installé. Pour la chronologie des releases, la couverture ou l'avancement des sign-offs. Les couleurs passent par `var(--chart-*)`.                                                                                                 |
-| Un avatar de personne                        | **@outpacelabs/avatars** (0.6.0, installé)                | Seed = l'email (`ines@atlas.test`), donc pas d'image stockée ni de requête réseau. `size` = taille affichée.                                                                                                                                                                                                                   |
+| Besoin                                       | Source                                                    | Règle                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Un bloc shadcn absent de Panelo et de shadcn | **Cilo** (écarté)                                         | Cilo n'existe que pour Base UI et son registre refuse les projets UI SDK : il n'est pas enregistré dans `components.json` et a été écarté de la chaîne d'outils (ADR 0002). Composer le bloc à partir des primitives shadcn/ui (`src/components/ui/`) ; ne réintroduire Cilo ou Base UI qu'après une décision revue et un ADR.                          |
+| Un diagramme de Gantt ou une jauge           | **Bklit UI** (`@bklit/gantt-chart`, `@bklit/gauge-chart`) | Non installé en Phase 2 : le Gantt tire 25 fichiers + 6 dépendances de registre + `motion`, la jauge 13 fichiers + `motion`, `d3-shape`, `@number-flow/react` (ADR 0007). La timeline des releases est en CSS et les graphiques en SVG/CSS ; le registre `@bklit` reste déclaré, installable en une commande si un Gantt interactif devient nécessaire. |
+| Un avatar de personne                        | **@outpacelabs/avatars** (0.6.0, installé)                | Utilisé par `PersonAvatar` : seed = l'email (`ines@atlas.test`), palette de marque, donc pas d'image stockée ni de requête réseau ; `size` = taille affichée.                                                                                                                                                                                           |
 
 ### Vérifier un écran
 
@@ -317,25 +328,26 @@ Il faut fournir le **point fixe** et la **source de la spec** (issue, fichier de
 
 ### Ce qui est simulé
 
-- Toutes les données viennent de `src/data/` : workspace Atlas, projet Mistral, utilisateur `ines@atlas.test`, item `TA-15A`, révisions, activité, releases.
-- Les créations, modifications et suppressions mettent à jour l'état **en mémoire** uniquement. Un rechargement revient au seed.
-- Seule exception : la préférence de thème clair/sombre est gardée dans `localStorage` sous `panelo:theme` (lue avant le premier rendu) ; toutes les données, elles, repartent du seed.
+- Toutes les données viennent de `src/data/` : workspace Atlas, projet Mistral (clé `TA`), `ines@atlas.test`, 26 items (6 exigences, 12 tâches, 3 défauts, 5 cas de test) dont `TA-15A`, 3 sprints, 3 releases, 11 révisions, 8 documents, 6 tests d'acceptation (`AT-1` à `AT-6`), 6 sign-offs, 2 dépôts GitLab (2 MR, 7 commits), 6 sections de spécification, 5 pages de wiki et 17 entrées d'activité.
+- Les créations, modifications et suppressions passent par les actions de `src/components/alm/app-provider.tsx` et ne mettent à jour que l'état **en mémoire** ; un rechargement revient au seed. Les écritures sont datées de `DEMO_NOW` (27 décembre 2026, 10:00 UTC).
+- Seule exception persistée : la préférence de thème clair/sombre, gardée dans `localStorage` sous `panelo:theme` (lue avant le premier rendu) ; toutes les données, elles, repartent du seed.
 - Aucun appel réseau : pas de route API, pas de server action, pas de `fetch`.
+- **Simulations d'interface** : le sélecteur de projet et « New project » n'ouvrent aucun autre projet (les données restent celles de Mistral) ; inviter un membre n'envoie rien ; télécharger un document met à jour l'activité sans produire de fichier ; GitLab est en lecture seule ; les notifications, les réglages d'administration et les valeurs par défaut de projet affichent un toast et ne sont pas persistés.
 
 ### Remplacer le seed par des appels API
 
-1. Garder les **types du domaine** : ils sont déjà la forme que ton backend doit renvoyer.
-2. Commencer par une route listée dans `docs/SCREENS.md` ; elle indique quelles données du seed sont lues.
-3. Remplacer la lecture du seed par ton appel (composant serveur, server action ou client selon le cas), en ajoutant `loading.tsx` et `error.tsx` pour la route.
-4. Déplacer les créations et modifications de l'état en mémoire vers tes mutations serveur, en gardant les toasts et l'annulation là où l'interface les promet.
-5. Supprimer du seed l'entrée remplacée (ou la garder comme fixture de test), puis refaire les vérifications.
+1. Garder les **types du domaine** (`src/data/types.ts`) : ils sont déjà la forme que ton backend doit renvoyer.
+2. Choisir une route dans `docs/SCREENS.md` : la colonne « Seed state read » et la fiche de l'écran disent quelles données et quelles actions elle utilise, et la colonne « Backend hook » propose l'appel à câbler.
+3. Pour une lecture : soit un composant serveur `async` qui appelle ton API et passe des props à une vue cliente, soit `AppProvider` transformé en cache client alimenté par tes données ; ajouter `loading.tsx` et `error.tsx` à la route.
+4. Pour une écriture : remplacer le corps de l'action correspondante dans `src/components/alm/app-provider.tsx` par ton appel (voir le tableau « Actions → API » de `docs/SCREENS.md`), en gardant les toasts et la navigation attendus par les vues ; laisser le serveur attribuer clé, dates et révisions.
+5. Supprimer du seed ce qui est remplacé (ou le garder comme fixture de test), retirer `DEMO_NOW` au profit de l'heure réelle, puis refaire les vérifications.
 
 ### Ajouter une entrée de sidebar et une route
 
-1. Déclarer la route, son libellé et son icône dans le module de navigation, et l'entrée de sidebar qui va avec.
-2. Créer `src/app/<route>/page.tsx` dans la coquille commune (sidebar + barre du haut).
-3. Choisir les blocs Panelo/shadcn et le seed (ou l'appel API) nécessaires.
-4. Mettre à jour `docs/SCREENS.md`.
+1. Ajouter `{ href, label, icon }` au bon groupe de `NAV_GROUPS` dans `src/components/alm/app-shell.tsx` (icône `@keyline-icons/react`) ; la palette ⌘K le reprend automatiquement. Une page sans entrée de sidebar va dans `UTILITY_PAGES`.
+2. Créer `src/app/(app)/<route>/page.tsx` (avec `metadata`) dans la coquille commune ; la vue va dans `src/components/alm/views/`.
+3. Choisir les blocs Panelo/shadcn et le seed (ou l'appel API) nécessaires ; adapter `isActive` si la route est un alias d'un type d'item.
+4. Mettre à jour `docs/SCREENS.md` et `lat.md/screens.md`.
 
 ### Ajouter un bloc Panelo ou shadcn
 
@@ -344,7 +356,7 @@ bunx --bun shadcn@latest add @panelo/<item>
 bunx --bun shadcn@latest add <primitive>
 ```
 
-Remplacer les données de démonstration par le seed ou l'API, retirer les textes et palettes d'exemple, vérifier que tout passe par les tokens ALM, puis documenter le bloc dans `docs/SCREENS.md`. Pour Bklit, relire d'abord les règles de la Phase 2 ; Cilo, écarté, ne se réintroduit pas sans ADR.
+Remplacer les données de démonstration par le seed ou l'API, retirer les textes et palettes d'exemple, vérifier que tout passe par les tokens ALM, puis documenter le bloc dans `docs/SCREENS.md`. Toujours prendre l'édition UI SDK (`@panelo/<item>`), jamais `-base`. Après un `--overwrite`, relire les deux fichiers Panelo patchés en Phase 2 : `records-table.tsx` et `sixteen/parts.tsx`. Pour Bklit, relire l'ADR 0007 ; Cilo, écarté, ne se réintroduit pas sans ADR.
 
 ### Vérifications avant de finir
 
@@ -367,7 +379,7 @@ Puis un passage dans `bun run dev` sur les écrans touchés : états vide, charg
 | **Panelo UI**            | Registre de blocs et de pages shadcn ; ici ses items gratuits en édition UI SDK (`@panelo/<item>`).                                                                    |
 | **UI SDK**               | Bibliothèque de comportements de Vercel (`@ui-sdk/react`, `@ui-sdk/core`) : clavier, focus, ARIA, contrôles pilotables par agent.                                      |
 | **Cilo**                 | Registre shadcn gratuit (Base UI uniquement) ; écarté : non enregistré dans `components.json`, son registre refuse les projets UI SDK.                                 |
-| **Bklit UI**             | Registre shadcn de graphiques, déclaré (`@bklit`) mais rien d'installé ; réservé au Gantt et à la jauge.                                                               |
+| **Bklit UI**             | Registre shadcn de graphiques, déclaré (`@bklit`) mais non installé en Phase 2 (ADR 0007) ; installable en une commande pour un Gantt ou une jauge.                    |
 | **@outpacelabs/avatars** | Avatars mesh-gradient déterministes à partir d'un seed, sans image stockée ni réseau.                                                                                  |
 | **lat.md**               | Graphe de connaissances Markdown ancré au code, vérifié par `bun run lat:check`.                                                                                       |
 | **portless**             | Serveur de développement sur une URL `*.localhost` nommée (`bun run dev:portless`).                                                                                    |

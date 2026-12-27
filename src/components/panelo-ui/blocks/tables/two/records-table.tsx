@@ -8,6 +8,7 @@ import {
   type DragEvent,
   type KeyboardEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import {
   ArrowDown,
@@ -70,6 +71,10 @@ export type RecordsTableProps<T extends { id: string }> = {
   title?: string;
   /** Shown before the title, in the breadcrumb and the heading. */
   emoji?: string;
+  /** Short description under the heading (ALM addition). */
+  description?: string;
+  /** Page-level actions rendered beside the heading (ALM addition). */
+  actions?: ReactNode;
   rows: T[];
   columns: Column<T>[];
   views?: View[];
@@ -110,6 +115,8 @@ const cellText = <T,>(col: Column<T>, row: T) =>
 export function RecordsTable<T extends { id: string }>({
   title = "Records",
   emoji,
+  description,
+  actions,
   rows,
   columns,
   views: initialViews = [{ id: "all", label: "All Records" }],
@@ -336,34 +343,45 @@ export function RecordsTable<T extends { id: string }>({
               ))}
             </div>
           ) : null}
-          <Tip label="Invite">
-            <button
-              type="button"
-              aria-label="Invite people"
-              onClick={onShare}
-              className={cn(iconButton, focusRing)}
-            >
-              <Plus className="size-4" aria-hidden />
-            </button>
-          </Tip>
-          <button type="button" onClick={onShare} className={cn(toolText, "ms-1", focusRing)}>
-            Share
-          </button>
-          <Tip label="Edited just now">
-            <span className={cn(iconButton, "hidden cursor-default hover:bg-transparent @xl:grid")}>
-              <Clock className="size-4" aria-label="Edited just now" />
-            </span>
-          </Tip>
-          <Tip label="Duplicate view">
-            <button
-              type="button"
-              aria-label="Duplicate view"
-              onClick={duplicateView}
-              className={cn(iconButton, "hidden @xl:grid", focusRing)}
-            >
-              <Copy className="size-4" aria-hidden />
-            </button>
-          </Tip>
+          <div className="ms-1 flex min-w-0 flex-wrap items-center gap-2 empty:hidden">
+            {onShare ? (
+              <>
+                <Tip label="Invite">
+                  <button
+                    type="button"
+                    aria-label="Invite people"
+                    onClick={onShare}
+                    className={cn(iconButton, focusRing)}
+                  >
+                    <Plus className="size-4" aria-hidden />
+                  </button>
+                </Tip>
+                <button type="button" onClick={onShare} className={cn(toolText, "ms-1", focusRing)}>
+                  Share
+                </button>
+                <Tip label="Edited just now">
+                  <span
+                    className={cn(
+                      iconButton,
+                      "hidden cursor-default hover:bg-transparent @xl:grid",
+                    )}
+                  >
+                    <Clock className="size-4" aria-label="Edited just now" />
+                  </span>
+                </Tip>
+                <Tip label="Duplicate view">
+                  <button
+                    type="button"
+                    aria-label="Duplicate view"
+                    onClick={duplicateView}
+                    className={cn(iconButton, "hidden @xl:grid", focusRing)}
+                  >
+                    <Copy className="size-4" aria-hidden />
+                  </button>
+                </Tip>
+              </>
+            ) : null}
+          </div>
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="More options"
@@ -398,14 +416,22 @@ export function RecordsTable<T extends { id: string }>({
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col px-4 @3xl:px-20">
-        <h1 className="mt-3 flex items-center gap-2.5 text-[20px] leading-[30px] font-semibold tracking-[-0.012em] @3xl:mt-[18px] @3xl:text-[23px]">
-          {emoji ? (
-            <span aria-hidden className="text-[26px] leading-none @3xl:text-[30px]">
-              {emoji}
-            </span>
-          ) : null}
-          {title}
-        </h1>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 @3xl:mt-[18px]">
+          <h1 className="flex items-center gap-2.5 text-[20px] leading-[30px] font-semibold tracking-[-0.012em] @3xl:text-[23px]">
+            {emoji ? (
+              <span aria-hidden className="text-[26px] leading-none @3xl:text-[30px]">
+                {emoji}
+              </span>
+            ) : null}
+            {title}
+          </h1>
+          {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        </div>
+        {description ? (
+          <p className="mt-1.5 max-w-2xl text-[13.5px] leading-5 text-muted-foreground">
+            {description}
+          </p>
+        ) : null}
 
         {/* ------------------------------ Views and tools ------------------------------ */}
         <div className="mt-3 flex h-[52px] shrink-0 items-stretch gap-4 @3xl:mt-[19px]">
@@ -779,7 +805,7 @@ export function RecordsTable<T extends { id: string }>({
                         setDropAt(null);
                       }}
                       className={cn(
-                        "group/row h-[42px] border-b border-border/90 transition-colors",
+                        "group/row h-auto min-h-[42px] border-b border-border/90 transition-colors",
                         onRowClick && "cursor-pointer",
                         dragging === row.id && "opacity-50",
                       )}
@@ -844,7 +870,7 @@ export function RecordsTable<T extends { id: string }>({
                                   </button>
                                 ) : null}
                                 <div
-                                  className="flex h-[41px] items-center gap-3 ps-[10px] pe-3 shadow-[inset_-1px_0_0_color-mix(in_oklch,var(--border)_90%,transparent)]"
+                                  className="flex min-h-[41px] items-center gap-3 py-1.5 ps-[10px] pe-3 shadow-[inset_-1px_0_0_color-mix(in_oklch,var(--border)_90%,transparent)]"
                                   style={isSelected ? { background: SELECTED } : undefined}
                                 >
                                   <Checkbox
@@ -862,7 +888,7 @@ export function RecordsTable<T extends { id: string }>({
                             ) : (
                               <div
                                 className={cn(
-                                  "flex h-[41px] min-w-0 items-center px-[14px]",
+                                  "flex min-h-[41px] min-w-0 items-center px-[14px] py-1.5",
                                   col.align === "end" && "justify-end",
                                 )}
                               >

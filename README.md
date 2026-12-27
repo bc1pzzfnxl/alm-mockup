@@ -1,20 +1,22 @@
 # ALM — UI mockup
 
-A production-looking, **UI-only** mockup of an ALM (Application Lifecycle Management) dashboard for the **Mistral** project in the **Atlas** workspace. It is the starting base for a friend who will wire his backend and finish the sidebar submenus himself.
+A production-looking, **UI-only** mockup of an ALM (Application Lifecycle Management) dashboard for the **Mistral** project in the **Atlas** workspace. Every screen in the sidebar and top bar exists and behaves like the real product, built as the starting base for a friend who will wire his backend and finish the sidebar submenus himself.
 
-Reference screens of the old UI: [`docs/reference/project-home.jpg`](docs/reference/project-home.jpg) and [`docs/reference/create-item.jpg`](docs/reference/create-item.jpg).
+- **20 static page routes + 1 dynamic route `/items/[key]` (prerendered for the 26 seeded items) + a 404 page** — 21 page files under `src/app/(app)/` plus `src/app/not-found.tsx`.
+- **No backend**: typed seed data in `src/data/`, in-memory state in a React context (`src/components/alm/app-provider.tsx`), no network calls. A reload resets the demo; only the light/dark preference (`localStorage["panelo:theme"]`) persists.
+- Reference screens of the old UI: [`docs/reference/project-home.jpg`](docs/reference/project-home.jpg) and [`docs/reference/create-item.jpg`](docs/reference/create-item.jpg).
 
 ## Stack
 
 | Layer       | Choice                                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Framework   | Next.js 16 (App Router, Turbopack) · React 19                                                                  |
-| Styling     | Tailwind CSS v4 · shadcn/ui on the `ui-sdk` base (`ui-sdk-nova`)                                               |
+| Framework   | Next.js 16.5.3 (App Router, Turbopack, `cacheComponents`) · React 19.3.1                                       |
+| Styling     | Tailwind CSS 4.3.3 · shadcn/ui on the `ui-sdk` base (`ui-sdk-nova`)                                            |
 | Blocks      | Panelo UI free items, UI SDK edition (`@panelo/<item>`)                                                        |
-| Complements | Bklit UI charts (`@bklit/<chart>`), `@outpacelabs/avatars`                                                     |
-| Runtime     | Bun (`bun --bun next …`)                                                                                       |
-| Checks      | Vite+ (`vp check`: format + Oxlint + typecheck)                                                                |
-| Tooling     | pzz (portless, lat.md, env.style, Wish)                                                                        |
+| Complements | `sonner` 2.0.8 (toasts), `@outpacelabs/avatars` 0.6.0 (deterministic avatars), Keyline + Lucide icons          |
+| Runtime     | Bun 1.5.0 (`bun --bun next …`)                                                                                 |
+| Checks      | Vite+ 1.12.0 (`bun run check`: Oxfmt + Oxlint type-aware + tsrs typecheck)                                     |
+| Tooling     | pzz 1.3.0 (portless, lat.md, env.style, Tear, TLA, Wish)                                                       |
 | Agent skill | [`react-best-practices`](.agents/skills/react-best-practices/SKILL.md), pinned from `vercel-labs/agent-skills` |
 
 ## Run it
@@ -31,12 +33,46 @@ Local only: there is no backend, no database and no network call. Every screen r
 | Script                                                  | What it does                                                                            |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `bun run dev`                                           | Next.js dev server on the Bun runtime                                                   |
-| `bun run build`                                         | Production build                                                                        |
+| `bun run build`                                         | Production build (50 static pages, including the 26 item pages)                         |
 | `bun run start`                                         | Serve the production build                                                              |
 | `bun run check`                                         | Format, lint and typecheck in one pass (`vp check`); add `-- --fix` to apply safe fixes |
 | `bun run lint` / `bun run format` / `bun run typecheck` | Individual Vite+ checks                                                                 |
 | `bun run lat:check`                                     | Validate the `lat.md/` knowledge graph                                                  |
 | `bun run dev:portless`                                  | Optional named local URL through portless                                               |
+
+## Screens
+
+Full route ↔ components ↔ seed ↔ backend map: [`docs/SCREENS.md`](docs/SCREENS.md).
+
+**Tier 1 — deep, fully interactive**
+
+| Route                                             | Screen                                                                         |
+| ------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `/`                                               | Project home: four KPI cards, active sprint, coverage, activity, team, release |
+| `/requirements` `/tasks` `/defects` `/test-cases` | Item lists on the shared `RecordsTable`: views, filters, sort, search, CSV     |
+| `/items/new`                                      | Create an item (`?type=` pre-selects the type); first-revision preview         |
+| `/items/[key]`                                    | Item detail, edit with revisions, delete (prerendered for the 26 seed keys)    |
+| `/backlog`                                        | Sprint cards, active and planned sprint sections, backlog; move items          |
+| `/board`                                          | Kanban by status with type chips and sprint scope                              |
+| `/activity`                                       | Activity log table with kind views                                             |
+| `/charts`                                         | Requirement mix, coverage, test pass rate, priority mix, defect trend          |
+| `/releases`                                       | CSS roadmap timeline, release cards, New release dialog                        |
+| `/acceptance-tests`                               | Scenario table with a run-result sheet                                         |
+
+**Tier 2 — real pages, lighter content**
+
+| Route                   | Screen                                                                 |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `/specification`        | Sticky contents and the specification sections                         |
+| `/documents`            | Document table, New document dialog, detail sheet (simulated download) |
+| `/impact-and-sign-offs` | Summary counts, request table, approve/reject sheet                    |
+| `/gitlab`               | Repository cards with open merge requests, recent commits              |
+| `/access`               | Member table with role views, Invite member dialog                     |
+| `/wiki`                 | Searchable page list and article panel                                 |
+| `/admin`                | Workspace general form, member list, roles matrix                      |
+| `/settings`             | Appearance (light/dark), notifications, project defaults               |
+
+Plus `src/app/not-found.tsx` (404) and the app shell: top bar (`Go to…` palette on `⌘K`, theme toggle, Administration, New project, account menu), navy sidebar in four groups, mobile sheet.
 
 ## Design direction
 
@@ -52,34 +88,42 @@ The original colour direction is kept and sampled into tokens in `src/app/global
 | `--background`             | `#F5F6FB` | Cool-gray canvas              |
 | `--card`                   | `#FFFFFF` | Cards and surfaces            |
 
-Light is the default; the header toggle switches to a dark adaptation of the same palette. Typography is Inter, icons come from Keyline (Panelo blocks) and Lucide (shadcn primitives). The brand mark is in `public/logo.svg` and `src/app/icon.svg`.
+Light is the default; the header toggle (and Settings → Appearance) switches to a dark adaptation of the same palette, stored in `localStorage["panelo:theme"]` and applied before first paint. Typography is Inter + Geist Mono. Icons come from Keyline (Panelo blocks) and Lucide (shadcn primitives). The brand mark is in `public/logo.svg` and `src/app/icon.svg`. Details: [`docs/adr/0004`](docs/adr/0004-keep-alm-color-direction.md).
 
 ## Project structure
 
 ```text
 src/
-  app/                  App Router pages, layout, global tokens
+  app/
+    layout.tsx              Root layout: fonts, metadata, pre-paint theme script
+    not-found.tsx           Standalone 404 card
+    globals.css             ALM tokens, shadcn tokens, Panelo tone tokens (light + dark)
+    (app)/                  Route group: layout (AppProvider + AppShell + Toaster) and 21 pages
   components/
-    panelo-ui/          Panelo UI free items (ui/, blocks/, hooks/, lib/)
-    ui/                 shadcn/ui primitives (ui-sdk base)
-  data/                 Typed seed data (single source of mock content)
-  lib/                  Shared helpers
+    alm/                    AppProvider, AppShell, shared UI (PageHeader, pills, avatar, Panel…)
+      views/                18 view components used by the routes
+    ui/                     shadcn/ui primitives on the UI SDK base
+    panelo-ui/              Panelo UI free items (ui/, blocks/, hooks/, lib/) — patched, see below
+  data/                     Typed seed data (types, workspace, items, work)
+  lib/                      format.ts (UTC dates) and items.ts (domain helpers)
 docs/
-  WORKFLOW.md           The development workflow, in French, for the friend taking over
-  adr/                  Architecture Decision Records (English)
-  reference/            The two screenshots of the old UI
-  SCREENS.md            Route ↔ blocks ↔ data map (Phase 2)
-  HANDOFF.md            How to wire the backend and extend the UI
-lat.md/                 lat.md knowledge graph (architecture, decisions)
-.agents/skills/         pzz skills + pinned react-best-practices skill
-GLOSSARY.md             Shared ALM and tooling vocabulary
+  SCREENS.md                Route ↔ components ↔ seed ↔ backend map
+  HANDOFF.md                How to take over and wire the backend
+  WORKFLOW.md               The development workflow, in French
+  adr/                      Architecture Decision Records 0001–0007 (English)
+  reference/                The two screenshots of the old UI
+lat.md/                     lat.md knowledge graph (architecture, screens)
+.agents/skills/             pzz skills + pinned react-best-practices skill
+GLOSSARY.md                 Shared ALM and tooling vocabulary
 ```
 
 ## Documentation
 
-- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — **French**. The step-by-step workflow the friend follows: framing, setup, building screens, interface review, iteration, handoff.
+- [`docs/SCREENS.md`](docs/SCREENS.md) — route-by-route map: view, purpose, seed state, mutations, backend hook, plus the data source map and action → endpoint table.
+- [`docs/HANDOFF.md`](docs/HANDOFF.md) — the takeover guide: what is real vs simulated, replacing the seed with your backend, adding routes and blocks, QA checklist.
+- [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — **French**. The step-by-step workflow followed for this project: framing, setup, screens, interface review, iteration, handoff.
 - [`GLOSSARY.md`](GLOSSARY.md) — shared vocabulary for the ALM domain and the tooling.
-- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs.
+- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs (0001 stack, 0002 Panelo and complements, 0003 UI-only mock, 0004 colours, 0005 vendored skill, 0006 routes, 0007 Phase 2 chart and route adjustments).
 - [`AGENTS.md`](AGENTS.md) — agent guidance, commands and conventions.
 
 ## How components are sourced
@@ -90,14 +134,38 @@ Everything on screen is composed from installed blocks and primitives; custom co
 # Panelo UI free items, UI SDK edition (already installed)
 bunx --bun shadcn@latest add @panelo/<item>
 
-# Bklit UI chart
+# Bklit UI chart (registered, nothing installed yet — ADR 0007)
 bunx --bun shadcn@latest add @bklit/<chart>
 ```
 
-Installed Panelo items: `dashboard-pages-16` (My Week Dashboard shell and patterns), `sidebars-4` (Workspace Sidebar), `tables-1` (Task Table), `tables-2` (Records Table), `tables-3` (Audit Log), `settings-1` (Appearance Settings), `sales-trend`, `trends-chart`, `activity-heatmap`, `pie-chart`.
+Installed Panelo items: `dashboard-pages-16`, `sidebars-4`, `tables-1`, `tables-2`, `tables-3`, `settings-1`, `sales-trend`, `trends-chart`, `activity-heatmap`, `pie-chart`.
 
-Cilo is deliberately not used: its registry only supports shadcn projects on Base UI, while this project runs on the UI SDK base.
+Imported by app routes: Panelo `RecordsTable` (`blocks/tables/two`) in six list screens, `PieChart` (`blocks/charts/pie-chart.tsx`) on Project home and Charts, and `ThemeToggle` / `flipTheme` (`blocks/dashboard-pages/sixteen/parts.tsx`) in the shell. The rest of `src/components/panelo-ui/blocks/` is installed reference kit, not imported.
+
+Two Panelo files carry local patches — re-check them after any `shadcn add --overwrite`:
+
+- `blocks/tables/two/records-table.tsx`: optional `description` and `actions` props, Invite/Share cluster only when `onShare` is passed, wrapping row heights (`h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) instead of fixed heights.
+- `blocks/dashboard-pages/sixteen/parts.tsx`: `getBoundingClientRect()` instead of the unused `offsetHeight` expression in `flipTheme`.
+
+Bklit UI was **not installed** in Phase 2: its Gantt and gauge pull dozens of files plus `motion`, `d3-shape` and `@number-flow/react`. Charts use Panelo `PieChart` and token-driven SVG/CSS, and `@bklit` stays registered for later ([`docs/adr/0007`](docs/adr/0007-phase-2-chart-and-route-adjustments.md)). Cilo is deliberately not used: its registry only supports shadcn projects on Base UI, while this project runs on the UI SDK base.
+
+## Checks
+
+| Command             | Result at the end of Phase 2                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `bun run check`     | 123 files, 0 errors, 0 warnings                                                                                 |
+| `bun run build`     | Succeeds on the Bun runtime: 50 static pages, including the 26 item pages + partial prerender of `/items/[key]` |
+| `bun run lat:check` | Passes                                                                                                          |
+
+The screens were verified manually against `bun run dev` with headless Chrome (every route in light mode, Home in dark, mobile 390×844, plus create/edit/delete, palette, theme, sign-off, document, release and wiki-search flows). No automated browser tests are committed yet.
+
+## Known limits
+
+- In-memory state resets on reload; only `panelo:theme` persists. No auth, uploads, network calls or API routes.
+- The project switcher and `New project` are cosmetic; created projects appear in the switcher but the data stays Mistral's.
+- Invite, document download, GitLab data, notifications, admin settings and project defaults are simulated.
+- Routes are flat (no `/projects/[id]`); sidebar submenus are left for the friend to design. Bklit charts are not installed.
 
 ## License notes
 
-Panelo UI free items are MIT. The vendored `react-best-practices` skill is MIT, © Vercel Labs, commit `18e8440f8e9eebe072fe1617bf19af957e942a97` (see `SOURCE.md` next to the skill).
+Panelo UI free items are MIT. The vendored `react-best-practices` skill is MIT, © Vercel Labs, commit `18e8440f8e9eebe072fe1617bf19af957e942a97` (see `SOURCE.md` next to the skill). `@outpacelabs/avatars` and `sonner` are MIT.
