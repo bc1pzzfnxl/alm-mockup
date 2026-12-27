@@ -47,7 +47,7 @@ Documentation is English except [[docs/WORKFLOW.md]], which is French and meant 
 
 - [[docs/SCREENS.md]] maps every route to its view, seed state, mutations and backend hook; [[docs/HANDOFF.md]] is the takeover guide.
 - [[docs/adr/0001-nextjs-bun-stack.md]] to [[docs/adr/0010-flat-panelo-surfaces.md]] record the accepted decisions (stack, Panelo edition, UI-only mock, colours, vendored skill, flat routes, Phase 2 chart and route adjustments, Phase 3 review fixes, Phase 4 iteration and review fixes, flat Panelo surfaces and denser sidebar).
-- [[docs/reviews/2026-12-27-phase-3-better-interface.md]] is the `better-interface` review record (18 findings, fixes, false positives, verification, `Approve` verdict, unverified items); [[docs/reviews/2026-12-27-phase-4-passes-and-code-review.md]] records the Phase 4 passes (break-ui, mobile-native, interrupt-ui), the Standards (7) and Spec (4) code review, the retro and the remaining unverified items.
+- [[docs/reviews/2026-12-27-phase-3-better-interface.md]] is the `better-interface` review record (18 findings, fixes, false positives, verification, `Approve` verdict, unverified items); [[docs/reviews/2026-12-27-phase-4-passes-and-code-review.md]] records the Phase 4 passes (break-ui, mobile-native, interrupt-ui), the Standards (7) and Spec (4) code review, the retro, the closing verification (Firefox 162, WebKit / Safari 27.2 UA, 200 % zoom equivalent, touch-phone emulation, `dir=rtl` overflow, accessibility tree, structure, reduced motion) and the remaining unverified items.
 - [[src/components/alm/views/home-view.tsx]] is the flagship screen; see [[lat.md/screens.md]] for the behaviour of each screen family.
 
 ## Known limits
@@ -57,5 +57,5 @@ The mockup is deliberately incomplete where a backend or a product decision is n
 - State resets on reload; only `panelo:theme` persists. No auth, uploads, network calls or API routes.
 - The project switcher and New project are cosmetic; the data stays Mistral's. Routes are flat (no `/projects/[id]`); sidebar submenus are left to the friend.
 - Invitations, document downloads, GitLab data, notifications, admin settings and project defaults are simulated; chart trends are period presets; the releases roadmap is CSS, not a Bklit Gantt.
-- Accessibility and mobile behaviour are verified with headless Chrome and the accessibility tree only; real screen readers, a physical phone, explicit 200 % browser zoom, RTL, Firefox/Safari and a real 1,000-row dataset remain unverified.
+- Accessibility and mobile behaviour are verified with headless Chromium/Firefox/WebKit, the accessibility tree and touch-phone emulation only; real screen readers, a physical phone, actual macOS/iOS Safari, a real 1,000-row dataset and an RTL locale remain unverified (200 % zoom was checked as its 720×450 CSS equivalent; `dir=rtl` overflows nothing on 22 routes).
 - Items created in the browser get the generic "Item" tab title until a backend supplies metadata, and the CI `check` workflow first runs on the next push.
