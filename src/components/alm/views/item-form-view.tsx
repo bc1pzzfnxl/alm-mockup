@@ -263,7 +263,7 @@ export function ItemFormView({
                   value={keyPreview}
                   readOnly
                   aria-describedby="item-key-hint"
-                  className="bg-muted/50 font-mono text-[13px] tracking-wide"
+                  className="bg-muted/50 font-mono text-base tracking-wide md:text-[13px]"
                 />
                 <p id="item-key-hint" className="text-[12px] leading-4 text-muted-foreground">
                   {existing
@@ -272,11 +272,11 @@ export function ItemFormView({
                 </p>
               </div>
 
-              <fieldset className="flex flex-col gap-1.5">
+              <fieldset className="@container flex flex-col gap-1.5">
                 <legend className="text-[13px] leading-none font-medium select-none">
                   Item type
                 </legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-2 @[33rem]:grid-cols-4">
                   {ITEM_TYPES.map((type) => {
                     const typeMeta = ITEM_TYPE_META[type];
                     const TypeIcon = typeMeta.icon;
