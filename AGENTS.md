@@ -63,6 +63,7 @@ A production-looking, **UI-only** ALM dashboard mockup for the Mistral project (
 
 - `bun install`
 - `bun run dev` — Next.js dev server on the Bun runtime (http://localhost:3000)
+- `bun run typegen` — generate Next.js route types in `.next/types` (run it before the first `bun run check` on a fresh clone; CI does)
 - `bun run check` — format + lint + typecheck (`vp check`); `bun run check -- --fix` applies safe fixes
 - `bun run typecheck`, `bun run lint`, `bun run format`
 - `bun run build` — production build

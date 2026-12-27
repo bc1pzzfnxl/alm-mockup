@@ -2,6 +2,8 @@
 
 A production-looking, **UI-only** mockup of an ALM (Application Lifecycle Management) dashboard for the **Mistral** project in the **Atlas** workspace. Every screen in the sidebar and top bar exists and behaves like the real product, built as the starting base for a friend who will wire his backend and finish the sidebar submenus himself.
 
+Public repository: <https://github.com/bc1pzzfnxl/alm-mockup>.
+
 - **20 static page routes + 1 dynamic route `/items/[key]` (prerendered for the 26 seeded items) + a 404 page** — 21 page files under `src/app/(app)/` plus `src/app/not-found.tsx`.
 - **No backend**: typed seed data in `src/data/`, in-memory state in a React context (`src/components/alm/app-provider.tsx`), no network calls. A reload resets the demo; only the light/dark preference (`localStorage["panelo:theme"]`) persists.
 - Reference screens of the old UI: [`docs/reference/project-home.jpg`](docs/reference/project-home.jpg) and [`docs/reference/create-item.jpg`](docs/reference/create-item.jpg).
@@ -31,15 +33,16 @@ Local only: there is no backend, no database and no network call. Every screen r
 
 ### Scripts
 
-| Script                                                  | What it does                                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `bun run dev`                                           | Next.js dev server on the Bun runtime                                                   |
-| `bun run build`                                         | Production build (50 static pages, including the 26 item pages)                         |
-| `bun run start`                                         | Serve the production build                                                              |
-| `bun run check`                                         | Format, lint and typecheck in one pass (`vp check`); add `-- --fix` to apply safe fixes |
-| `bun run lint` / `bun run format` / `bun run typecheck` | Individual Vite+ checks                                                                 |
-| `bun run lat:check`                                     | Validate the `lat.md/` knowledge graph                                                  |
-| `bun run dev:portless`                                  | Optional named local URL through portless                                               |
+| Script                                                  | What it does                                                                                  |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `bun run dev`                                           | Next.js dev server on the Bun runtime                                                         |
+| `bun run build`                                         | Production build (50 static pages, including the 26 item pages)                               |
+| `bun run start`                                         | Serve the production build                                                                    |
+| `bun run typegen`                                       | Generate Next.js route types in `.next/types` (run before the first `check` on a fresh clone) |
+| `bun run check`                                         | Format, lint and typecheck in one pass (`vp check`); add `-- --fix` to apply safe fixes       |
+| `bun run lint` / `bun run format` / `bun run typecheck` | Individual Vite+ checks                                                                       |
+| `bun run lat:check`                                     | Validate the `lat.md/` knowledge graph                                                        |
+| `bun run dev:portless`                                  | Optional named local URL through portless                                                     |
 
 ## Screens
 
@@ -167,7 +170,7 @@ Bklit UI was **not installed** in Phase 2: its Gantt and gauge pull dozens of fi
 | `bun run build`     | Succeeds on the Bun runtime: 50 static pages, including the 26 item pages + partial prerender of `/items/[key]` |
 | `bun run lat:check` | Passes                                                                                                          |
 
-CI: `.github/workflows/check.yml` (name `check`) runs `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check` and `bun run build` on every push and pull request with Node 26 and Bun 1.5.0. It triggers on the next push.
+CI: `.github/workflows/check.yml` (name `check`) runs `bun install --frozen-lockfile`, `bun run typegen`, `bun run check`, `bun run lat:check` and `bun run build` on every push and pull request with Node 26, Bun 1.5.0 and `actions/checkout@v7` / `actions/setup-node@v7`. The first run failed on the generated `LayoutProps` type because `check` ran before any Next.js build; the `bun run typegen` step fixed it and the workflow is green on `master`.
 
 The screens were verified manually against `bun run dev` with headless Chrome in Phase 2, re-audited in Phase 3 on the production build (`bun run start`) across 66 page-configurations (22 URLs × light 1440×900, dark 1440×900, light 320×800): 0 page errors, 0 contrast failures, 0 horizontal overflow, 0 unnamed real controls, clean heading outlines, plus keyboard walks, route-change scroll/focus and dialog focus restore. Phase 4 added worst-case-data, mobile-baseline and overlay-interruption passes plus a two-axis code review (Standards 7 findings, Spec 4 findings, all addressed — see the [Phase 4 record](docs/reviews/2026-12-27-phase-4-passes-and-code-review.md)). A closing verification on the production build then re-audited on Firefox 162 (30 page-loads) and WebKit / Safari 27.2 UA (52 page-loads: light 1440×900, persisted dark, narrow 390×844) with 0 errors, 0 contrast failures and 0 overflow; exercised the 200 % zoom equivalent (720×450 CSS at DPR 2, which surfaced and fixed truncated item-type labels via a container query), touch-phone emulation (390×844, DPR 3, which surfaced and fixed a 13 px mobile Key field), `dir=rtl` overflow on 22 routes, the Chromium accessibility tree (24 states, 0 unnamed controls) and `prefers-reduced-motion: reduce`. Real screen readers, a physical phone, actual macOS/iOS Safari, a real 1,000-row dataset and an RTL locale remain unverified. The audit and interruption scripts were temporary and live outside the repository; no automated browser tests are committed.
 

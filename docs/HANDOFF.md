@@ -185,6 +185,7 @@ Phase 3 ran the `better-interface` review and fixed ten HIGH and six MEDIUM find
 Before you call a change done:
 
 ```bash
+bun run typegen      # Next.js route types in .next/types — needed before the first check on a fresh clone
 bun run check        # vp check: format, lint, types
 bun run typecheck    # optional if check already ran
 bun run build        # production build on the Bun runtime
@@ -195,7 +196,7 @@ Then run `bun run dev` and look at the screens you touched (see the checklist be
 
 Phase 3's automated audit — headless Chrome/CDP over 22 URLs × 3 configurations (light 1440×900, dark 1440×900, light 320×800) checking rendered contrast, accessible names, labelled fields, target sizes, 320 px overflow, alt text, `aria-hidden` focusables and the heading outline, plus keyboard walks — was temporary and lives outside the repository. Phase 4's worst-case, mobile and interruption checks, and the closing cross-browser pass (Firefox 30 page-loads; WebKit 52 page-loads across light, persisted dark and narrow 390×844; Chromium at the 200 % zoom equivalent 720×450 CSS with a Tab walk; touch-phone emulation 390×844; `dir=rtl` overflow on 22 routes; accessibility tree over 24 states; `prefers-reduced-motion: reduce`) were scripted the same way outside the repository. Repeat a similar pass after UI changes; real screen readers, a physical phone and actual macOS/iOS Safari were not covered (see "Closing verification" in `docs/reviews/2026-12-27-phase-4-passes-and-code-review.md`).
 
-CI: `.github/workflows/check.yml` (name `check`) runs on every push and pull request with Node 26 and Bun 1.5.0: `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check` and `bun run build`. pzz's `wish-lock.yml` workflow stays separate. No automated browser test is committed, so the interruption checks (open/close the New document dialog, the `RecordsTable` options menu and the theme toggle mid-transition) remain a manual or temporary-script step after changing overlays, menus or the theme switch.
+CI: `.github/workflows/check.yml` (name `check`) runs on every push and pull request with Node 26, Bun 1.5.0 and `actions/checkout@v7` / `actions/setup-node@v7`: `bun install --frozen-lockfile`, `bun run typegen`, `bun run check`, `bun run lat:check` and `bun run build`. Next.js generates `LayoutProps` / `PageProps` in `.next/types` only during `next dev`, `next build` or `next typegen`, so a fresh clone must run `bun run typegen` before `bun run check` (the first CI run failed on `LayoutProps` for that reason; the workflow is green on `master` since the step was added). pzz's `wish-lock.yml` workflow stays separate. No automated browser test is committed, so the interruption checks (open/close the New document dialog, the `RecordsTable` options menu and the theme toggle mid-transition) remain a manual or temporary-script step after changing overlays, menus or the theme switch.
 
 ## 11. Known limitations and deferred work
 

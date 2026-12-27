@@ -93,12 +93,12 @@ Spec sources: ADR 0003, 0006, 0007, 0008, `docs/SCREENS.md`, `docs/HANDOFF.md`, 
 - `bun run lat:check`: all checks pass.
 - `bun run build`: succeeds on the Bun runtime.
 - Targeted passes: the worst-case, mobile-baseline and interruption checks described in section 2 ran against the production build; the interruption checks and both render widths passed with no fix needed in the overlays.
-- CI: the new `.github/workflows/check.yml` runs `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check` and `bun run build` on every push and pull request. It triggers on the next push; it has not run yet.
+- CI: the `.github/workflows/check.yml` runs `bun install --frozen-lockfile`, `bun run typegen`, `bun run check`, `bun run lat:check` and `bun run build` on every push and pull request; green on `master` (see "Closing verification" for the first-run fix).
 - The Phase 3 review's 66-configuration audit and keyboard walks were not re-run for this pass; their results stand in `docs/reviews/2026-12-27-phase-3-better-interface.md`.
 
 ## 6. Retro — environment improvements (implemented)
 
-- **Guardrail — CI.** New `.github/workflows/check.yml` (name `check`; on `push` and `pull_request`; `permissions: contents: read`; Node 26 through `actions/setup-node`, Bun 1.5.0 through `oven-sh/setup-bun`; `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check`, `bun run build`). Before, the repository only had pzz's `wish-lock` workflow and the commit-msg hook; nothing ran format, lint, types or build in CI.
+- **Guardrail — CI.** New `.github/workflows/check.yml` (name `check`; on `push` and `pull_request`; `permissions: contents: read`; Node 26 through `actions/setup-node`, Bun 1.5.0 through `oven-sh/setup-bun`; `bun install --frozen-lockfile`, `bun run typegen`, `bun run check`, `bun run lat:check`, `bun run build`; since the first run, `actions/checkout@v7` and `actions/setup-node@v7`). Before, the repository only had pzz's `wish-lock` workflow and the commit-msg hook; nothing ran format, lint, types or build in CI.
 - **Navigation pointer.** `AGENTS.md` conventions gained one bullet: before changing links, dialogs, tables, route changes, motion or small-screen rules, read `docs/adr/0008` and "Interaction and accessibility patterns" in `docs/SCREENS.md`; the review record is `docs/reviews/2026-12-27-phase-3-better-interface.md`.
 - **Verification note.** The Phase 3 and Phase 4 audit, focus and interruption scripts were temporary and live outside the repository; `docs/HANDOFF.md` explains how to repeat the checks and what they do not cover.
 - **Docs accuracy.** Spec findings 1 and 2 were fixed in `docs/SCREENS.md` and `docs/HANDOFF.md`; this record, ADR 0009 and the Phase 4 updates of `docs/SCREENS.md`, `docs/HANDOFF.md`, `docs/WORKFLOW.md`, `README.md` and `lat.md/` keep the documentation aligned with the code.
@@ -110,7 +110,6 @@ Spec sources: ADR 0003, 0006, 0007, 0008, `docs/SCREENS.md`, `docs/HANDOFF.md`, 
 - **Actual Safari on macOS/iOS:** engine coverage comes from Playwright WebKit 2412 (Safari 27.2 UA) on Linux, not from Apple's browser or OS integration.
 - **Explicit RTL support:** `dir=rtl` mirrors the layout without horizontal overflow, but Latin and numeric runs follow bidi reordering because no RTL locale is shipped.
 - **A real 1,000-row dataset:** the table view is capped at 10 rows per page in the mock.
-- **The new CI workflow** has not run yet; it triggers on the next push or pull request.
 
 The closing pass that narrowed this list is recorded under "Closing verification" below.
 
@@ -145,3 +144,5 @@ Temporary scripts outside the repository, run on the production build (`bun run 
 | `prefers-reduced-motion: reduce`                                                    | `/` and the command palette                                                                                                                 | 0 elements still transitioning or animating above 1 ms; dialog transitions are 0.01 ms from the global reset                                                                                                                                                                                                                                |
 
 Re-ran after the fixes: `bun run check` (147 files formatted; 121 files clean), `bun run typecheck`, `bun run lat:check`, `bun run build`, and the Chromium audit over 66 page-configurations (22 routes × light 1440×900, dark 1440×900, light 320×800): 0 page errors, 0 contrast failures, 0 horizontal overflow. Still not verified: the items in section 7.
+
+- **CI first run and fix.** The repository was pushed publicly as `bc1pzzfnxl/alm-mockup`; the first `check` run failed on `LayoutProps` in `src/app/layout.tsx` because `bun run check` ran before any Next.js build and `.next/types` did not exist. Added `bun run typegen` (`next typegen`) as its own step before `check`, bumped `actions/checkout` and `actions/setup-node` to v7 (Node 24 runtime), and removed the action-runtime deprecation warning. The workflow is green on `master` since (run `52088820424`), and a fresh clone needs `bun run typegen` before `bun run check`. While renaming the package to `alm-mockup`, history was rewritten before the public push so no earlier commit contains the old package name.
