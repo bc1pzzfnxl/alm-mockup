@@ -6,6 +6,7 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
+    "typegen": "bun --bun next typegen",
     "lint": "vp lint",
     "format": "vp fmt",
     "pzz:init": "pzz init",
