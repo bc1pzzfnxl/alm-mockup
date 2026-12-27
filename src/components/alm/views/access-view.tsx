@@ -56,7 +56,7 @@ function InviteMemberDialog({
 }
 
 function InviteMemberForm({ onClose }: { onClose: () => void }) {
-  const { inviteMember } = useApp();
+  const { inviteMember, workspace, project } = useApp();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AccessRole>("Author");
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +81,7 @@ function InviteMemberForm({ onClose }: { onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>Invite member</DialogTitle>
         <DialogDescription>
-          Invite a teammate to Atlas. They get one access role in Mistral.
+          Invite a teammate to {workspace.name}. They get one access role in {project.name}.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -141,7 +141,7 @@ function InviteMemberForm({ onClose }: { onClose: () => void }) {
 
 /** Access: the workspace member list with role views and an invite dialog. */
 export function AccessView() {
-  const { people } = useApp();
+  const { people, workspace, project } = useApp();
   const [inviting, setInviting] = useState(false);
 
   const rows = useMemo<PersonRow[]>(() => people.map((person) => ({ ...person })), [people]);
@@ -230,7 +230,7 @@ export function AccessView() {
         <PageHeader
           eyebrow="Workspace"
           title="Access"
-          description="People in the Atlas workspace and what they can do in Mistral."
+          description={`People in the ${workspace.name} workspace and what they can do in ${project.name}.`}
           actions={
             <Button type="button" onClick={() => setInviting(true)}>
               <UserPlus aria-hidden />
@@ -239,11 +239,11 @@ export function AccessView() {
           }
         />
 
-        <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+        <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
           <RecordsTable<PersonRow>
             headingLevel="h2"
             title="All members"
-            description="People in the Atlas workspace and what they can do in Mistral. Filter by role or search by name and email."
+            description={`People in the ${workspace.name} workspace and what they can do in ${project.name}. Filter by role or search by name and email.`}
             rows={rows}
             columns={columns}
             views={views}

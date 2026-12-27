@@ -27,7 +27,7 @@ type ItemRow = Item & { id: string };
 
 const DESCRIPTIONS: Record<ItemType, string> = {
   requirement:
-    "What the Mistral platform must do, with status, priority and ownership. Open a row to see its details and revisions.",
+    "What the project platform must do, with status, priority and ownership. Open a row to see its details and revisions.",
   task: "Planned implementation work across the active sprint, upcoming sprints and the backlog.",
   defect: "Bugs and deviations found in testing or reported by the project team.",
   "test-case": "Reusable checks with their last execution result and linked owner.",
@@ -38,7 +38,7 @@ const DESCRIPTIONS: Record<ItemType, string> = {
  * Built on Panelo's RecordsTable: saved views, filters, sort, search, CSV export.
  */
 export function ItemsListView({ type }: { type: ItemType }) {
-  const { items, people, sprints } = useApp();
+  const { items, people, sprints, project } = useApp();
   const router = useRouter();
   const meta = ITEM_TYPE_META[type];
 
@@ -211,10 +211,14 @@ export function ItemsListView({ type }: { type: ItemType }) {
   }, [meta.plural, type]);
 
   return (
-    <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+    <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
       <RecordsTable<ItemRow>
         title={meta.plural}
-        description={DESCRIPTIONS[type]}
+        description={
+          type === "requirement"
+            ? `What the ${project.name} platform must do, with status, priority and ownership. Open a row to see its details and revisions.`
+            : DESCRIPTIONS[type]
+        }
         actions={
           <Button asChild size="sm" className="h-8 px-3">
             <Link href={`/items/new?type=${type}`}>

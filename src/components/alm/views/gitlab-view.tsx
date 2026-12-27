@@ -4,44 +4,33 @@ import { GitBranch, GitCommitHorizontal } from "@keyline-icons/react";
 import Link from "next/link";
 
 import { useApp } from "@/components/alm/app-provider";
-import { TonePill } from "@/components/alm/item-meta";
+import { IconTile, TonePill } from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { Panel } from "@/components/alm/ui";
 import { personById } from "@/data";
-import { formatDate, formatDateTime } from "@/lib/format";
-
-const REPO_TONE = "var(--alm-amber)";
+import { formatDate, formatDateTime, pluralize } from "@/lib/format";
 
 const ITEM_LINK =
   "inline-flex h-6 items-center rounded-sm font-mono text-[11.5px] text-alm-blue underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** GitLab: repositories with their open merge requests, then the recent commit feed. */
 export function GitLabView() {
-  const { gitlabRepos, gitlabCommits, people } = useApp();
+  const { gitlabRepos, gitlabCommits, people, project } = useApp();
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         eyebrow="Governance"
         title="GitLab"
-        description="Repositories, merge requests and commits linked to Mistral items."
+        description={`Repositories, merge requests and commits linked to ${project.name} items.`}
       />
 
       <section aria-label="Repositories" className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {gitlabRepos.map((repo) => (
           <Panel key={repo.id} className="flex flex-col p-5">
             <div className="flex items-start gap-3">
-              <span
-                aria-hidden
-                className="grid size-9 shrink-0 place-items-center rounded-lg"
-                style={{
-                  backgroundColor: `color-mix(in oklab, ${REPO_TONE} 13%, transparent)`,
-                  color: `color-mix(in oklab, ${REPO_TONE} 72%, var(--foreground))`,
-                }}
-              >
-                <GitBranch className="size-[18px]" />
-              </span>
+              <IconTile icon={GitBranch} className="size-9" iconClassName="size-[18px]" />
               <div className="min-w-0">
                 <h2 className="text-[15px] leading-5 font-semibold tracking-[-0.01em] break-words text-foreground">
                   {repo.name}
@@ -55,8 +44,7 @@ export function GitLabView() {
             <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
               Default branch{" "}
               <span className="font-mono text-foreground/80">{repo.defaultBranch}</span> · Updated{" "}
-              {formatDate(repo.lastActivityAt)} · {repo.linkedItems} linked item
-              {repo.linkedItems === 1 ? "" : "s"}
+              {formatDate(repo.lastActivityAt)} · {pluralize(repo.linkedItems, "linked item")}
             </p>
 
             <div className="mt-4 border-t border-border/70 pt-4">
@@ -110,7 +98,7 @@ export function GitLabView() {
             Recent commits
           </h2>
           <span className="text-[12px] text-muted-foreground">
-            {gitlabCommits.length} commit{gitlabCommits.length === 1 ? "" : "s"}
+            {pluralize(gitlabCommits.length, "commit")}
           </span>
         </div>
 

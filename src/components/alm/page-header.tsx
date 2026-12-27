@@ -75,12 +75,12 @@ export function PageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow ? (
-            <p className="mb-1 text-[11.5px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            <p className="mb-0.5 text-[12.5px] leading-4 font-medium text-muted-foreground">
               {eyebrow}
             </p>
           ) : null}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground sm:text-[28px]">
+            <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground sm:text-[26px]">
               {title}
             </h1>
             {badge}

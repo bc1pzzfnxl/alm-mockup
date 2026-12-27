@@ -16,7 +16,7 @@ import { formatDate } from "@/lib/format";
 
 /** Wiki: searchable page list on the left, the selected article on the right. */
 export function WikiView() {
-  const { wikiPages, people } = useApp();
+  const { wikiPages, people, project } = useApp();
   const [selectedSlug, setSelectedSlug] = useState(() => wikiPages[0]?.slug ?? "");
   const [query, setQuery] = useState("");
 
@@ -45,7 +45,7 @@ export function WikiView() {
       <PageHeader
         eyebrow="Workspace"
         title="Wiki"
-        description="How Mistral is run: onboarding, lifecycle, traceability and release rules."
+        description={`How ${project.name} is run: onboarding, lifecycle, traceability and release rules.`}
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
@@ -131,9 +131,9 @@ export function WikiView() {
                     </TonePill>
                   ))}
                 </div>
-                <h1 className="mt-3 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground">
+                <h2 className="mt-3 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-balance text-foreground">
                   {selected.title}
-                </h1>
+                </h2>
                 <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-muted-foreground">
                   <PersonAvatar seed={author.email} size={20} />
                   <span className="font-medium text-foreground/80">{author.name}</span>
@@ -144,9 +144,9 @@ export function WikiView() {
                 <div className="mt-6 flex flex-col gap-6">
                   {selected.sections.map((section) => (
                     <section key={section.heading}>
-                      <h2 className="text-[16px] leading-6 font-semibold tracking-[-0.01em] text-foreground">
+                      <h3 className="text-[16px] leading-6 font-semibold tracking-[-0.01em] text-foreground">
                         {section.heading}
-                      </h2>
+                      </h3>
                       <p className="mt-2 text-[13.5px] leading-6 text-foreground/85">
                         {section.body}
                       </p>

@@ -6,7 +6,7 @@ import { cn } from "@/components/panelo-ui/lib/utils";
 
 type Icon = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 
-export const panel = "rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs";
+export const panel = "rounded-xl bg-card text-card-foreground ring-1 ring-border/70";
 
 /** Card-like panel with a subtle border and radius, matching Panelo's surfaces. */
 export function Panel({
@@ -21,12 +21,11 @@ export function Panel({
   return <Tag className={cn(panel, className)}>{children}</Tag>;
 }
 
-/** KPI card in the ALM colour direction: white card, tinted icon tile, thin tone line on top. */
+/** Quiet KPI card, Panelo style: hairline ring, no shadow, ink icon and label; colour is kept for data and status. */
 export function StatCard({
   label,
   value,
   icon: Icon,
-  tone,
   href,
   hint,
   progress,
@@ -34,49 +33,35 @@ export function StatCard({
   label: string;
   value: number | string;
   icon: Icon;
-  tone: string;
   href: string;
   hint?: string;
-  progress?: { value: number; label: string };
+  progress?: { value: number; label: string; tone?: string };
 }) {
   return (
     <Link
       href={href}
       className={cn(
         panel,
-        "group relative flex flex-col overflow-hidden p-5 transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "group flex flex-col p-5 transition-colors duration-150 hover:bg-foreground/[0.02] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
       )}
     >
-      <span
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-[3px]"
-        style={{
-          background: `linear-gradient(90deg, ${tone}, color-mix(in oklab, ${tone} 45%, transparent))`,
-        }}
-      />
-      <div className="flex items-start justify-between gap-3">
-        <span
-          className="grid size-9 place-items-center rounded-lg"
-          style={{
-            backgroundColor: `color-mix(in oklab, ${tone} 12%, transparent)`,
-            color: `color-mix(in oklab, ${tone} 72%, var(--foreground))`,
-          }}
-        >
-          <Icon aria-hidden className="size-[18px]" />
-        </span>
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex min-w-0 items-center gap-2 text-[13px] leading-5 font-medium text-muted-foreground">
+          <Icon aria-hidden className="size-4 shrink-0 text-foreground/55" />
+          <span className="truncate">{label}</span>
+        </p>
         <ArrowUpRight
           aria-hidden
-          className="size-4 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+          className="size-4 shrink-0 text-muted-foreground/70 transition-[translate,color] duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground motion-reduce:transition-none"
         />
       </div>
-      <p className="mt-4 text-[12.5px] font-medium text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-[28px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
+      <p className="mt-3 text-[30px] leading-none font-semibold tracking-[-0.02em] tabular-nums">
         {value}
       </p>
-      {hint ? <p className="mt-2 text-[12px] leading-4 text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="mt-2 text-[12.5px] leading-4 text-muted-foreground">{hint}</p> : null}
       {progress ? (
         <div className="mt-3">
-          <ProgressBar value={progress.value} tone={tone} label={progress.label} />
+          <ProgressBar value={progress.value} tone={progress.tone} label={progress.label} />
         </div>
       ) : null}
     </Link>

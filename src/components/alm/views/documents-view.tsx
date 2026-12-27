@@ -31,7 +31,7 @@ import {
 } from "@/components/panelo-ui/ui/sheet";
 import { Label } from "@/components/ui/label";
 import { useApp } from "@/components/alm/app-provider";
-import { TonePill } from "@/components/alm/item-meta";
+import { IconTile, TonePill } from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { cn } from "@/components/panelo-ui/lib/utils";
@@ -54,21 +54,8 @@ const DOCUMENT_SECTIONS = [
   "Releases",
 ];
 
-const DOCUMENT_TONE = "var(--alm-blue)";
-
 function KindTile({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("grid size-7 shrink-0 place-items-center rounded-lg", className)}
-      style={{
-        backgroundColor: `color-mix(in oklab, ${DOCUMENT_TONE} 12%, transparent)`,
-        color: `color-mix(in oklab, ${DOCUMENT_TONE} 72%, var(--foreground))`,
-      }}
-    >
-      <FileText className="size-3.5" />
-    </span>
-  );
+  return <IconTile icon={FileText} className={cn("size-7", className)} iconClassName="size-3.5" />;
 }
 
 /** Dialog that records a new document in the in-memory store; it starts at revision v1. */
@@ -89,7 +76,7 @@ function NewDocumentDialog({
 }
 
 function NewDocumentForm({ onClose }: { onClose: () => void }) {
-  const { addDocument } = useApp();
+  const { addDocument, project } = useApp();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<DocumentRecord["kind"]>("Markdown");
   const [section, setSection] = useState("Requirements");
@@ -112,7 +99,7 @@ function NewDocumentForm({ onClose }: { onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>New document</DialogTitle>
         <DialogDescription>
-          Attach a document to Mistral. It is saved as revision v1 under your name.
+          Attach a document to {project.name}. It is saved as revision v1 under your name.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -189,7 +176,7 @@ function NewDocumentForm({ onClose }: { onClose: () => void }) {
 
 /** Documents: filterable register of attached files with a detail sheet, download log and creation dialog. */
 export function DocumentsView() {
-  const { documents, people, logDocumentDownload } = useApp();
+  const { documents, people, logDocumentDownload, project } = useApp();
   const [creating, setCreating] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -332,7 +319,7 @@ export function DocumentsView() {
         <PageHeader
           eyebrow="Overview"
           title="Documents"
-          description="Specifications, plans, baselines and records attached to Mistral."
+          description={`Specifications, plans, baselines and records attached to ${project.name}.`}
           actions={
             <Button type="button" onClick={() => setCreating(true)}>
               <Plus aria-hidden />
@@ -341,11 +328,11 @@ export function DocumentsView() {
           }
         />
 
-        <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+        <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
           <RecordsTable<DocumentRow>
             headingLevel="h2"
             title="All documents"
-            description="Specifications, plans, baselines and records attached to Mistral. Open a row to view details or download a copy."
+            description={`Specifications, plans, baselines and records attached to ${project.name}. Open a row to view details or download a copy.`}
             rows={rows}
             columns={columns}
             views={views}

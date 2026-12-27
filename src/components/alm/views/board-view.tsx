@@ -25,7 +25,13 @@ import {
 } from "@/components/panelo-ui/ui/select";
 import { cn } from "@/components/panelo-ui/lib/utils";
 import { useApp } from "@/components/alm/app-provider";
-import { ITEM_TYPE_META, PriorityPill, STATUS_META, TypePill } from "@/components/alm/item-meta";
+import {
+  ITEM_TYPE_META,
+  IconTile,
+  PriorityPill,
+  STATUS_META,
+  TypePill,
+} from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { personById } from "@/data";
@@ -35,7 +41,6 @@ import { ITEM_STATUSES, ITEM_TYPES, PRIORITY_RANK, activeSprint, sprintItems } f
 function BoardCard({ item }: { item: Item }) {
   const { people, setItemStatus } = useApp();
   const typeMeta = ITEM_TYPE_META[item.type];
-  const TypeIcon = typeMeta.icon;
   const assignee = personById(people, item.assigneeId);
 
   const move = (status: ItemStatus) => {
@@ -47,17 +52,9 @@ function BoardCard({ item }: { item: Item }) {
   };
 
   return (
-    <article className="rounded-xl border border-border/70 bg-card p-3.5 shadow-xs transition-shadow hover:shadow-md">
+    <article className="rounded-xl bg-card p-3.5 ring-1 ring-border/70 transition-colors duration-150 hover:bg-foreground/[0.02]">
       <div className="flex items-center gap-2">
-        <span
-          className="grid size-6 shrink-0 place-items-center rounded-md"
-          style={{
-            backgroundColor: `color-mix(in oklab, ${typeMeta.tone} 12%, transparent)`,
-            color: `color-mix(in oklab, ${typeMeta.tone} 72%, var(--foreground))`,
-          }}
-        >
-          <TypeIcon aria-hidden className="size-3.5" />
-        </span>
+        <IconTile icon={typeMeta.icon} className="size-6 rounded-md" iconClassName="size-3.5" />
         <span className="font-mono text-[11.5px] text-muted-foreground">{item.key}</span>
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -113,8 +110,8 @@ function BoardCard({ item }: { item: Item }) {
 export function BoardView() {
   const { items, sprints } = useApp();
   const [typeFilter, setTypeFilter] = useState<ItemType | "all">("all");
-  const [scope, setScope] = useState<"active" | "all">("active");
   const active = activeSprint(sprints);
+  const [scope, setScope] = useState<"active" | "all">(active ? "active" : "all");
 
   const visible = useMemo(() => {
     const inScope =
@@ -202,7 +199,7 @@ export function BoardView() {
             <section
               key={status}
               aria-label={`${meta.label}: ${columnItems.length} items`}
-              className="flex min-h-[420px] flex-col rounded-xl border border-border/70 bg-muted/40 p-3"
+              className="flex min-h-[420px] flex-col rounded-xl bg-muted/40 p-3 ring-1 ring-border/60"
             >
               <header className="flex items-center gap-2 px-1 pb-2.5">
                 <span

@@ -19,7 +19,7 @@ import Link from "next/link";
 import { PieChart } from "@/components/panelo-ui/blocks/charts/pie-chart";
 import { Button } from "@/components/panelo-ui/ui/button";
 import { useApp } from "@/components/alm/app-provider";
-import { ACTIVITY_KIND_META, StatusPill, TonePill } from "@/components/alm/item-meta";
+import { ACTIVITY_KIND_META, IconTile, StatusPill, TonePill } from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { Panel, ProgressBar, StatCard } from "@/components/alm/ui";
@@ -33,12 +33,21 @@ import {
   requirementCoverage,
   sprintItems,
 } from "@/lib/items";
-import { daysBetween, formatDate, formatDateTime, formatRange } from "@/lib/format";
+import { daysBetween, formatDate, formatDateTime, formatRange, pluralize } from "@/lib/format";
 
 /** Project home: the flagship screen, rebuilt from the reference project-home capture. */
 export function HomeView() {
-  const { project, people, items, activity, acceptanceTests, signOffs, releases, sprints } =
-    useApp();
+  const {
+    workspace,
+    project,
+    people,
+    items,
+    activity,
+    acceptanceTests,
+    signOffs,
+    releases,
+    sprints,
+  } = useApp();
 
   const typeCounts = countByType(items);
   const requirementStatus = countByStatus(items.filter((item) => item.type === "requirement"));
@@ -80,7 +89,7 @@ export function HomeView() {
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        eyebrow={`${"Atlas"} · Project`}
+        eyebrow={`${workspace.name} · Project`}
         title={project.name}
         badge={
           <TonePill tone="var(--alm-blue)" dot>
@@ -114,7 +123,6 @@ export function HomeView() {
           label="Requirements"
           value={formatNumber(typeCounts.requirement)}
           icon={FileText}
-          tone="var(--alm-blue)"
           href="/requirements"
           hint={`${requirementStatus.done} done · ${coverage.covered.length} covered by passing tests`}
         />
@@ -122,16 +130,18 @@ export function HomeView() {
           label="Tasks"
           value={formatNumber(typeCounts.task)}
           icon={ListTodo}
-          tone="var(--alm-teal)"
           href="/tasks"
           hint={`${sprintProgress.done} of ${sprintProgress.total} done in ${sprint?.name.split("·")[0]?.trim() ?? "the active sprint"}`}
-          progress={{ value: sprintProgress.percent, label: "Active sprint progress" }}
+          progress={{
+            value: sprintProgress.percent,
+            label: "Active sprint progress",
+            tone: "var(--alm-teal)",
+          }}
         />
         <StatCard
           label="Defects"
           value={formatNumber(typeCounts.defect)}
           icon={Bug}
-          tone="var(--alm-amber)"
           href="/defects"
           hint={`${openDefects} open · ${defects.length - openDefects} resolved`}
         />
@@ -139,7 +149,6 @@ export function HomeView() {
           label="Test cases"
           value={formatNumber(typeCounts["test-case"])}
           icon={FlaskConical}
-          tone="var(--alm-green)"
           href="/test-cases"
           hint={`${passedTests} passed · ${failedTests} failed · ${notRunTests} not run`}
         />
@@ -151,10 +160,8 @@ export function HomeView() {
             {/* Active sprint */}
             <Panel className="flex flex-col p-5">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                  <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-alm-blue">
-                    <Target aria-hidden className="size-4" />
-                  </span>
+                <h2 className="flex items-center gap-2 text-[13px] leading-5 font-semibold text-foreground">
+                  <Target aria-hidden className="size-4 text-muted-foreground" />
                   Active sprint
                 </h2>
                 <Link
@@ -175,8 +182,7 @@ export function HomeView() {
               <div className="mt-4 flex items-center justify-between gap-2 text-[12.5px]">
                 <span className="font-medium">{sprintProgress.percent}% complete</span>
                 <span className="text-muted-foreground">
-                  {sprintProgress.done} of {sprintProgress.total}{" "}
-                  {sprintProgress.total === 1 ? "item" : "items"} done
+                  {sprintProgress.done} of {pluralize(sprintProgress.total, "item")} done
                 </span>
               </div>
               <ProgressBar
@@ -272,7 +278,6 @@ export function HomeView() {
             <ul className="divide-y divide-border/60">
               {recentActivity.map((entry) => {
                 const meta = ACTIVITY_KIND_META[entry.kind];
-                const KindIcon = meta.icon;
                 const actor = personById(people, entry.actorId);
                 const linkedKey =
                   entry.subjectKey && items.some((item) => item.key === entry.subjectKey)
@@ -280,15 +285,7 @@ export function HomeView() {
                     : null;
                 const body = (
                   <div className="flex items-start gap-3 px-5 py-3.5">
-                    <span
-                      className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg"
-                      style={{
-                        backgroundColor: `color-mix(in oklab, ${meta.tone} 11%, transparent)`,
-                        color: `color-mix(in oklab, ${meta.tone} 70%, var(--foreground))`,
-                      }}
-                    >
-                      <KindIcon aria-hidden className="size-4" />
-                    </span>
+                    <IconTile icon={meta.icon} className="mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] leading-5">
                         <span className="font-medium text-foreground">{entry.subject}</span>
@@ -347,9 +344,9 @@ export function HomeView() {
                       {person.email}
                     </p>
                   </div>
-                  <TonePill tone="var(--muted-foreground)" className="h-5 px-1.5 text-[10.5px]">
+                  <span className="shrink-0 text-[11.5px] leading-4 text-muted-foreground">
                     {person.access}
-                  </TonePill>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -360,12 +357,6 @@ export function HomeView() {
               Access
               <ArrowRight aria-hidden className="size-3.5" />
             </Link>
-            <Button asChild className="mt-3 w-full">
-              <Link href="/board">
-                <Columns3 aria-hidden />
-                Board
-              </Link>
-            </Button>
           </Panel>
 
           {/* Next release */}
@@ -392,16 +383,13 @@ export function HomeView() {
               </div>
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">Days left</p>
-                <p className="mt-0.5 text-[13px] font-medium">
-                  {daysToRelease} {daysToRelease === 1 ? "day" : "days"}
-                </p>
+                <p className="mt-0.5 text-[13px] font-medium">{pluralize(daysToRelease, "day")}</p>
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between gap-2 text-[12.5px]">
               <span className="font-medium">Release scope</span>
               <span className="text-muted-foreground">
-                {releaseProgress.done} of {releaseProgress.total}{" "}
-                {releaseProgress.total === 1 ? "item" : "items"} done
+                {releaseProgress.done} of {pluralize(releaseProgress.total, "item")} done
               </span>
             </div>
             <ProgressBar
@@ -410,9 +398,7 @@ export function HomeView() {
               label="Release readiness"
             />
             <div className="mt-3 flex items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
-              <span>
-                {pendingReleaseSignOffs} sign-off{pendingReleaseSignOffs === 1 ? "" : "s"} pending
-              </span>
+              <span>{pluralize(pendingReleaseSignOffs, "sign-off")} pending</span>
               <Link
                 href="/releases"
                 className="inline-flex h-6 items-center gap-1 rounded-sm font-medium text-alm-blue hover:underline"

@@ -167,7 +167,7 @@ export function AcceptanceTestsView() {
 
   return (
     <>
-      <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+      <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
         <RecordsTable<AcceptanceRow>
           title="Acceptance tests"
           description="End-to-end scenarios that prove a requirement is satisfied. Open a row to read the scenario and record a run."

@@ -74,6 +74,7 @@ A production-looking, **UI-only** ALM dashboard mockup for the Mistral project (
 - Components come from Panelo UI free blocks (`src/components/panelo-ui`, UI SDK edition) and shadcn/ui (`src/components/ui`, base `ui-sdk`). Do not hand-roll what a block already covers; keep custom code thin.
 - Add a Panelo item with `bunx --bun shadcn@latest add @panelo/<item>` (UI SDK edition, never the `-base` one). Bklit charts: `bunx --bun shadcn@latest add @bklit/<chart>`. Cilo is Base UI only and is not compatible with this UI SDK project.
 - Keep the ALM colour direction in `src/app/globals.css` (`--alm-*`, `--primary`, `--sidebar*`, chart tokens). Components read these tokens instead of hard-coded colours.
+- Before changing links, dialogs, tables, route changes, motion or small-screen rules, read `docs/adr/0008` and "Interaction and accessibility patterns" in `docs/SCREENS.md`; the review record is `docs/reviews/2026-12-27-phase-3-better-interface.md`.
 - Read `.agents/skills/react-best-practices/SKILL.md` and the relevant `rules/` files before writing or reviewing React/Next.js code.
 - Before using a UI SDK primitive, read `node_modules/@ui-sdk/react/docs/llms.txt` and the component page.
 - Next.js 16 docs live in `node_modules/next/dist/docs/`; read the relevant guide before using framework APIs.

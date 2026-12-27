@@ -5,7 +5,7 @@ A production-looking, **UI-only** mockup of an ALM (Application Lifecycle Manage
 - **20 static page routes + 1 dynamic route `/items/[key]` (prerendered for the 26 seeded items) + a 404 page** — 21 page files under `src/app/(app)/` plus `src/app/not-found.tsx`.
 - **No backend**: typed seed data in `src/data/`, in-memory state in a React context (`src/components/alm/app-provider.tsx`), no network calls. A reload resets the demo; only the light/dark preference (`localStorage["panelo:theme"]`) persists.
 - Reference screens of the old UI: [`docs/reference/project-home.jpg`](docs/reference/project-home.jpg) and [`docs/reference/create-item.jpg`](docs/reference/create-item.jpg).
-- **Phases 0–3 delivered**: framing, technical base, screens, then the `better-interface` review with its fixes — record in [`docs/reviews/2026-12-27-phase-3-better-interface.md`](docs/reviews/2026-12-27-phase-3-better-interface.md) and rules in [`docs/adr/0008`](docs/adr/0008-phase-3-interface-review-fixes.md).
+- **Phases 0–5 delivered** (merged into `master`): framing, technical base, screens, the `better-interface` review with its fixes (records in [`docs/reviews/2026-12-27-phase-3-better-interface.md`](docs/reviews/2026-12-27-phase-3-better-interface.md), rules in [`docs/adr/0008`](docs/adr/0008-phase-3-interface-review-fixes.md)), then the Phase 4 targeted passes (worst-case data, mobile touch baseline, overlay interruption), the Standards + Spec code review and the retro that added CI (record in [`docs/reviews/2026-12-27-phase-4-passes-and-code-review.md`](docs/reviews/2026-12-27-phase-4-passes-and-code-review.md), rules in [`docs/adr/0009`](docs/adr/0009-phase-4-iteration-and-review-fixes.md)). A closing design pass flattened cards to Panelo's hairline rings, calmed the KPI cards and tightened the sidebar ([`docs/adr/0010`](docs/adr/0010-flat-panelo-surfaces.md)).
 
 ## Stack
 
@@ -73,7 +73,7 @@ Full route ↔ components ↔ seed ↔ backend map: [`docs/SCREENS.md`](docs/SCR
 | `/admin`                | Workspace general form, member list, roles matrix                      |
 | `/settings`             | Appearance (light/dark), notifications, project defaults               |
 
-Plus `src/app/not-found.tsx` (404) and the app shell: top bar (`Go to…` palette on `⌘K`, theme toggle, Administration, New project, account menu), navy sidebar in four groups, mobile sheet.
+Plus `src/app/not-found.tsx` (404) and the app shell: top bar (`Go to…` palette on `⌘K`, theme toggle, Administration, New project, account menu), navy sidebar in three groups (Overview, Work, Governance, 240 px, 60 px rail), mobile sheet.
 
 ## Design direction
 
@@ -89,16 +89,16 @@ The original colour direction is kept and sampled into tokens in `src/app/global
 | `--background`             | `#F5F6FB` | Cool-gray canvas              |
 | `--card`                   | `#FFFFFF` | Cards and surfaces            |
 
-Light is the default; the header toggle (and Settings → Appearance) switches to a dark adaptation of the same palette, stored in `localStorage["panelo:theme"]` and applied before first paint. Typography is Inter + Geist Mono. Icons come from Keyline (Panelo blocks) and Lucide (shadcn primitives). The brand mark is in `public/logo.svg` and `src/app/icon.svg`. Details: [`docs/adr/0004`](docs/adr/0004-keep-alm-color-direction.md).
+Light is the default; the header toggle (and Settings → Appearance) switches to a dark adaptation of the same palette, stored in `localStorage["panelo:theme"]` and applied before first paint. Typography is Inter + Geist Mono. Icons come from Keyline (Panelo blocks) and Lucide (shadcn primitives). The brand mark is in `public/logo.svg` and `src/app/icon.svg`. Details: [`docs/adr/0004`](docs/adr/0004-keep-alm-color-direction.md). Surfaces follow Panelo's flat recipe ([`docs/adr/0010`](docs/adr/0010-flat-panelo-surfaces.md)): hairline rings instead of shadows on cards, quiet neutral KPI cards, neutral icon tiles, sentence-case eyebrows, and colour kept for status pills, progress bars and charts.
 
 ## Project structure
 
 ```text
 src/
   app/
-    layout.tsx              Root layout: fonts, metadata, pre-paint theme script
+    layout.tsx              Root layout: fonts, metadata, viewport, pre-paint theme script
     not-found.tsx           Standalone 404 card
-    globals.css             ALM tokens, shadcn tokens, Panelo tone tokens (light + dark)
+    globals.css             ALM tokens, shadcn + Panelo tokens (light + dark), touch baseline, reduced-motion reset
     (app)/                  Route group: layout (AppProvider + AppShell + Toaster) and 21 pages
   components/
     alm/                    AppProvider, AppShell, shared UI (PageHeader, pills, avatar, Panel…)
@@ -106,16 +106,17 @@ src/
     ui/                     shadcn/ui primitives on the UI SDK base
     panelo-ui/              Panelo UI free items (ui/, blocks/, hooks/, lib/) — patched, see below
   data/                     Typed seed data (types, workspace, items, work)
-  lib/                      format.ts (UTC dates) and items.ts (domain helpers)
+  lib/                      format.ts (UTC dates, pluralize) and items.ts (domain helpers, formatNumber, activeSprint)
 docs/
   SCREENS.md                Route ↔ components ↔ seed ↔ backend map
   HANDOFF.md                How to take over and wire the backend
   WORKFLOW.md               The development workflow, in French
-  adr/                      Architecture Decision Records 0001–0008 (English)
-  reviews/                  Interface review records (Phase 3 better-interface)
+  adr/                      Architecture Decision Records 0001–0009 (English)
+  reviews/                  Review records: Phase 3 better-interface, Phase 4 passes and code review
   reference/                The two screenshots of the old UI
 lat.md/                     lat.md knowledge graph (architecture, screens)
 .agents/skills/             pzz skills + pinned react-best-practices skill
+.github/workflows/          check.yml (CI: check, lat:check, build) + wish-lock.yml (pzz)
 GLOSSARY.md                 Shared ALM and tooling vocabulary
 ```
 
@@ -125,8 +126,9 @@ GLOSSARY.md                 Shared ALM and tooling vocabulary
 - [`docs/HANDOFF.md`](docs/HANDOFF.md) — the takeover guide: what is real vs simulated, replacing the seed with your backend, adding routes and blocks, interaction and accessibility conventions, QA checklist.
 - [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — **French**. The step-by-step workflow followed for this project: framing, setup, screens, interface review, iteration, handoff.
 - [`docs/reviews/2026-12-27-phase-3-better-interface.md`](docs/reviews/2026-12-27-phase-3-better-interface.md) — the Phase 3 interface review: scope and coverage, 18 findings with before/after, false positives, verification, `Approve` verdict and the items not verified by machine.
+- [`docs/reviews/2026-12-27-phase-4-passes-and-code-review.md`](docs/reviews/2026-12-27-phase-4-passes-and-code-review.md) — the Phase 4 record: break-ui, mobile-native and interrupt-ui passes, the Standards (7 findings) and Spec (4 findings) code review, verification, the retro that added CI, and what remains unverified.
 - [`GLOSSARY.md`](GLOSSARY.md) — shared vocabulary for the ALM domain and the tooling.
-- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs (0001 stack, 0002 Panelo and complements, 0003 UI-only mock, 0004 colours, 0005 vendored skill, 0006 routes, 0007 Phase 2 chart and route adjustments, 0008 Phase 3 interface review fixes).
+- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs (0001 stack, 0002 Panelo and complements, 0003 UI-only mock, 0004 colours, 0005 vendored skill, 0006 routes, 0007 Phase 2 chart and route adjustments, 0008 Phase 3 interface review fixes, 0009 Phase 4 iteration and review fixes, 0010 flat Panelo surfaces and denser sidebar).
 - [`AGENTS.md`](AGENTS.md) — agent guidance, commands and conventions.
 
 ## How components are sourced
@@ -149,21 +151,25 @@ Patched Panelo and shadcn files carry local edits — re-check them after any `s
 
 - `blocks/tables/two/records-table.tsx`: optional `description`, `actions` and `headingLevel` (`"h1"` / `"h2"`) props, Invite/Share cluster only when `onShare` is passed, wrapping row heights (`h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) instead of fixed heights, higher-contrast text levels and invisible `before:` hit areas (≥ 24 px) for the row checkbox and drag handle.
 - `blocks/dashboard-pages/sixteen/parts.tsx`: `getBoundingClientRect()` instead of the unused `offsetHeight` expression in `flipTheme`.
-- `panelo-ui/ui/dialog.tsx`, `sheet.tsx`, `button.tsx`, `toggle.tsx`, `tabs.tsx` and `ui/button.tsx`, `badge.tsx`, `switch.tsx`: `overscroll-contain` on dialog and sheet content; explicit transition property lists instead of `transition-all` (Phase 3).
+- `panelo-ui/ui/dialog.tsx`, `sheet.tsx`, `button.tsx`, `toggle.tsx`, `tabs.tsx` and `ui/button.tsx`, `switch.tsx`: `overscroll-contain` on dialog and sheet content; explicit transition property lists instead of `transition-all` (Phase 3). `ui/button.tsx`'s `link` variant uses `text-alm-blue`; `ui/badge.tsx` and `ui/separator.tsx` were removed in Phase 4 as unused (the remaining `src/components/ui/` primitives are all imported).
 
 Interaction and accessibility rules from the Phase 3 review ([`docs/adr/0008`](docs/adr/0008-phase-3-interface-review-fixes.md)): text links use `text-alm-blue` (never `text-primary`), `--destructive` is `#b42318` light / `#f28b82` dark, reduced motion is handled by a global reset in `src/app/globals.css`, dialogs keep their root mounted with a form child that unmounts on close, and `AppShell` handles scroll and focus on route changes.
+
+Phase 4 rules ([`docs/adr/0009`](docs/adr/0009-phase-4-iteration-and-review-fixes.md)): the touch baseline in `globals.css` (`touch-action: manipulation`, `overscroll-behavior: none`, no tap highlight or callout on buttons), `viewport` export with light/dark theme colours, `h-dvh` shell root (no `viewport-fit=cover`), shared helpers `IconTile` / `pluralize` / `formatNumber`, copy reading `workspace.name` / `project.name` from `useApp()`, `activeSprint()` returning only an `active` sprint, a generic "Item" tab title for browser-created items, and CI (`.github/workflows/check.yml`) running `check`, `lat:check` and `build` on every push and pull request.
 
 Bklit UI was **not installed** in Phase 2: its Gantt and gauge pull dozens of files plus `motion`, `d3-shape` and `@number-flow/react`. Charts use Panelo `PieChart` and token-driven SVG/CSS, and `@bklit` stays registered for later ([`docs/adr/0007`](docs/adr/0007-phase-2-chart-and-route-adjustments.md)). Cilo is deliberately not used: its registry only supports shadcn projects on Base UI, while this project runs on the UI SDK base.
 
 ## Checks
 
-| Command             | Result after Phase 3                                                                                            |
+| Command             | Result after Phase 4                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `bun run check`     | 123 files, 0 errors, 0 warnings                                                                                 |
+| `bun run check`     | 146 files correctly formatted; 121 files with no warnings, lint errors or type errors                           |
 | `bun run build`     | Succeeds on the Bun runtime: 50 static pages, including the 26 item pages + partial prerender of `/items/[key]` |
 | `bun run lat:check` | Passes                                                                                                          |
 
-The screens were verified manually against `bun run dev` with headless Chrome in Phase 2, then re-audited in Phase 3 on the production build (`bun run start`) across 66 page-configurations (22 URLs × light 1440×900, dark 1440×900, light 320×800): 0 page errors, 0 contrast failures, 0 horizontal overflow, 0 unnamed real controls, clean heading outlines, plus keyboard walks, route-change scroll/focus and dialog focus restore. Real screen readers, physical touch devices, explicit 200 % browser zoom, RTL and Firefox/Safari were not verified. The audit scripts were temporary and live outside the repository; no automated browser tests are committed.
+CI: `.github/workflows/check.yml` (name `check`) runs `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check` and `bun run build` on every push and pull request with Node 26 and Bun 1.5.0. It triggers on the next push.
+
+The screens were verified manually against `bun run dev` with headless Chrome in Phase 2, re-audited in Phase 3 on the production build (`bun run start`) across 66 page-configurations (22 URLs × light 1440×900, dark 1440×900, light 320×800): 0 page errors, 0 contrast failures, 0 horizontal overflow, 0 unnamed real controls, clean heading outlines, plus keyboard walks, route-change scroll/focus and dialog focus restore. Phase 4 added worst-case-data, mobile-baseline and overlay-interruption passes plus a two-axis code review (Standards 7 findings, Spec 4 findings, all addressed — see the [Phase 4 record](docs/reviews/2026-12-27-phase-4-passes-and-code-review.md)). Real screen readers, a physical phone, explicit 200 % browser zoom, RTL and Firefox/Safari were not verified. The audit and interruption scripts were temporary and live outside the repository; no automated browser tests are committed.
 
 ## Known limits
 
@@ -171,7 +177,9 @@ The screens were verified manually against `bun run dev` with headless Chrome in
 - The project switcher and `New project` are cosmetic; created projects appear in the switcher but the data stays Mistral's.
 - Invite, document download, GitLab data, notifications, admin settings and project defaults are simulated.
 - Routes are flat (no `/projects/[id]`); sidebar submenus are left for the friend to design. Bklit charts are not installed.
-- Accessibility is verified with headless Chrome and the accessibility tree only; real screen readers, physical touch, explicit 200 % zoom, RTL and Firefox/Safari remain unverified ([review record](docs/reviews/2026-12-27-phase-3-better-interface.md)).
+- Items created in the browser have a client-only key, so their browser tab title is the generic "Item" until a backend supplies metadata; seed keys keep `<key> · <title>`.
+- Inputs have no `maxLength` in the mock, and the table shows 10 rows per page, so a real 1,000-row dataset has not been exercised.
+- Accessibility and mobile behaviour are verified with headless Chrome and the accessibility tree only; real screen readers, a physical phone (tap, keyboard, notch/safe areas), explicit 200 % zoom, RTL and Firefox/Safari remain unverified ([Phase 3 record](docs/reviews/2026-12-27-phase-3-better-interface.md), [Phase 4 record](docs/reviews/2026-12-27-phase-4-passes-and-code-review.md)). Safe areas rely on the browser's default letterboxing (`viewport-fit=cover` is not enabled).
 
 ## License notes
 

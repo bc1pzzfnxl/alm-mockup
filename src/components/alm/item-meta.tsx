@@ -108,6 +108,29 @@ export function TonePill({
   );
 }
 
+/** Quiet neutral tile that leads a row or card; colour stays on the pills and in the charts. */
+export function IconTile({
+  icon: Icon,
+  className,
+  iconClassName,
+}: {
+  icon: Icon;
+  className?: string;
+  iconClassName?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/[0.045] text-muted-foreground ring-1 ring-border/60 ring-inset",
+        className,
+      )}
+    >
+      <Icon className={cn("size-4", iconClassName)} />
+    </span>
+  );
+}
+
 export function TypePill({ type, className }: { type: ItemType; className?: string }) {
   const meta = ITEM_TYPE_META[type];
   const Icon = meta.icon;

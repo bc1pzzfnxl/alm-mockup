@@ -18,14 +18,14 @@ Chaque phase se termine par un livrable vérifiable. Les commandes sont données
 
 ## Vue d'ensemble
 
-| Phase                          | Objectif                                                                    | Livrable                                                                                                              | Statut                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                           | Terminé                                                                                         |
-| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes            | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`)                                 |
-| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | 20 routes statiques + `/items/[key]` (26 pages d'items) + 404, store en mémoire, `docs/SCREENS.md`, `docs/HANDOFF.md` | Terminé                                                                                         |
-| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW (18 constats), corrections appliquées, ADR 0008                          | Terminé (rapport `docs/reviews/2026-12-27-phase-3-better-interface.md`, corrections appliquées) |
-| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Corrections, revue `code-review`, `retro`, ADR et docs à jour                                                         | Prochaine étape                                                                                 |
-| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                                     | `docs/HANDOFF.md` livré                                                                         |
+| Phase                          | Objectif                                                                    | Livrable                                                                                                                                 | Statut                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                                              | Terminé                                                                                                           |
+| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes                               | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`)                                                   |
+| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | 20 routes statiques + `/items/[key]` (26 pages d'items) + 404, store en mémoire, `docs/SCREENS.md`, `docs/HANDOFF.md`                    | Terminé                                                                                                           |
+| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW (18 constats), corrections appliquées, ADR 0008                                             | Terminé (rapport `docs/reviews/2026-12-27-phase-3-better-interface.md`, corrections appliquées)                   |
+| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Passes ciblées (break-ui, mobile-native, interrupt-ui), revue `code-review` (Standards + Spec), rétro et CI `check`, rapport et ADR 0009 | Terminé — passes ciblées (break-ui, mobile-native, interrupt-ui), code-review Standards + Spec, rétro, CI `check` |
+| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                                                        | Terminé (fusionné dans `master` le 27 décembre 2026, prêt à remettre)                                             |
 
 ## Phase 0 — Cadrage
 
@@ -213,7 +213,7 @@ Un fichier de route (`src/app/<route>/page.tsx`) reste mince : il choisit un blo
 
 - **Routes** : 20 routes statiques + `/items/[key]` (pré-rendue pour les 26 clés du seed) + `src/app/not-found.tsx`, dans le groupe `src/app/(app)/`. Trois listes s'ajoutent à la lettre de l'ADR 0006 — `/tasks`, `/defects`, `/test-cases` — pour que chaque carte KPI de l'accueil mène à une vraie liste (ADR 0007).
 - **Store en mémoire** : `src/components/alm/app-provider.tsx` (`AppProvider`, `useApp`) porte l'état modifiable (items, révisions, activité, documents, tests d'acceptation, sign-offs, personnes, projets, releases) et douze actions (créer, modifier, supprimer, déplacer, décider, inviter, planifier…) ; les sprints, GitLab, la spécification et le wiki restent des lectures statiques du seed. Les écritures datent de `DEMO_NOW` ; seul `panelo:theme` est persisté.
-- **Coquille et briques** : `app-shell.tsx` (barre du haut, sidebar navy en 4 groupes, rail replié à 68 px, tiroir mobile, palette ⌘K, dialogue New project) et les composants partagés `page-header.tsx`, `item-meta.tsx`, `person-avatar.tsx`, `ui.tsx` (`Panel`, `StatCard`, `ProgressBar`, `EmptyState`, `CardLabel`).
+- **Coquille et briques** : `app-shell.tsx` (barre du haut, sidebar navy en 3 groupes, 240 px, rail replié à 60 px, tiroir mobile, palette ⌘K, dialogue New project) et les composants partagés `page-header.tsx`, `item-meta.tsx`, `person-avatar.tsx`, `ui.tsx` (`Panel`, `StatCard`, `ProgressBar`, `EmptyState`, `CardLabel`).
 - **Seed** : 26 items (6 exigences, 12 tâches, 3 défauts, 5 cas de test ; `TA-4` à `TA-44` dont `TA-15A`), 3 sprints, 3 releases, 11 révisions, 8 documents, 6 tests d'acceptation, 6 sign-offs, 2 dépôts GitLab (2 MR ouvertes, 7 commits), 6 sections de spécification, 5 pages de wiki, 17 entrées d'activité.
 - **Composants ajoutés** : primitives shadcn `badge`, `textarea`, `label`, `separator`, `skeleton`, `switch`, `command` (avec `button`, `input`, `dialog`, `input-group`), `sonner` (`sonner@2.0.8`) et `@outpacelabs/avatars`. Blocs Panelo réellement importés : `RecordsTable` (tables-2, 6 écrans), `PieChart`, `ThemeToggle`/`flipTheme` ; le reste de `src/components/panelo-ui/blocks/` est un kit de référence non importé.
 - **Deux fichiers Panelo patchés**, à relire avant tout `shadcn add --overwrite` : `records-table.tsx` (props `description` et `actions`, grappe Invite/Share conditionnée par `onShare`, lignes en `h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) et `sixteen/parts.tsx` (`getBoundingClientRect()` au lieu de `offsetHeight`).
@@ -318,16 +318,27 @@ Il faut fournir le **point fixe** et la **source de la spec** (issue, fichier de
 
 ### Tenir les documents à jour
 
-| Quand                                               | Quoi mettre à jour                                                                    |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Une décision structurante change                    | Un **nouvel ADR** qui remplace l'ancien (on ne réécrit pas un ADR accepté en silence) |
-| Une revue d'interface est menée                     | Un compte rendu dans `docs/reviews/`, et un ADR si des décisions durables en sortent  |
-| Un terme métier ou outil apparaît ou change de sens | `GLOSSARY.md`                                                                         |
-| Une route, un composant ou un branchement change    | `docs/SCREENS.md`                                                                     |
-| Le déroulé ou une commande de référence change      | Ce document                                                                           |
-| Un comportement ou un module change                 | `lat.md/`, puis `bun run lat:check`                                                   |
+| Quand                                                 | Quoi mettre à jour                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Une décision structurante change                      | Un **nouvel ADR** qui remplace l'ancien (on ne réécrit pas un ADR accepté en silence) |
+| Une revue est menée (interface, code, passes ciblées) | Un compte rendu dans `docs/reviews/`, et un ADR si des décisions durables en sortent  |
+| Un terme métier ou outil apparaît ou change de sens   | `GLOSSARY.md`                                                                         |
+| Une route, un composant ou un branchement change      | `docs/SCREENS.md`                                                                     |
+| Le déroulé ou une commande de référence change        | Ce document                                                                           |
+| Un comportement ou un module change                   | `lat.md/`, puis `bun run lat:check`                                                   |
+
+### Ce qui a été livré en Phase 4
+
+- **Passes ciblées** (routées par ask-emil, commit `53c0875` et corrections de revue) : `/break-ui` (données extrêmes — compteurs KPI via `Intl.NumberFormat`, `pluralize` pour « 1 item » / « 2 items », message vide à la place d'un `PieChart` sans données, noms et emails qui passent à la ligne, attribut `title` sur les valeurs tronquées ; pas de bascule « Demo data / Worst case » livrée, le seed étant l'unique fixture) ; `/mobile-native` (base tactile dans `globals.css` : `touch-action: manipulation`, `overscroll-behavior: none`, pas de surbrillance ni de menu contextuel sur les boutons ; export `viewport` avec `colorScheme` et couleurs de thème ; coque en `h-dvh` ; `viewport-fit=cover` volontairement désactivé, le navigateur gère déjà les zones sûres) ; `/interrupt-ui` (dialogue, menu « More options » et bascule de thème ouverts et fermés en rafale via CDP : aucun correctif nécessaire, UI SDK gère les interruptions).
+- **`code-review` à deux axes** (sous-agents Standards et Spec, point fixe `c4e56c2`, 103 fichiers) : **Standards — 7 constats** (1 violation dure : deux `h1` sur `/wiki` ; 6 jugements : tuile d'icône `color-mix` dupliquée dans 6 vues → `IconTile` (tuile neutre partagée), primitives `badge` et `separator` inutilisées supprimées, exports morts retirés, variante `link` de `ui/button.tsx` passée à `text-alm-blue`, noms « Atlas » / « Mistral » codés en dur → `workspace.name` / `project.name`, pluriels inline → `pluralize`) ; **Spec — 4 constats** (docs vs code : `charts-view` ne lit pas `DEMO_NOW` et aucun écran n'utilise d'heure relative ; 6 commits GitLab liés sur 7, `e0b2f55` sans item ; `activeSprint()` ne retombe plus sur le premier sprint, donc « No active sprint » existe et le board bascule sur « All open items » ; titre d'onglet générique « Item » pour une clé créée dans le navigateur). Tous corrigés.
+- **Passe design de clôture (retour utilisateur, ADR 0010)** : surfaces plates façon Panelo (`rounded-xl bg-card ring-1 ring-border/70`, plus d'ombre sur les cartes), cartes KPI neutres sans bandeau coloré, sans tuile teintée ni élévation au survol, `IconTile` neutre, surtitres et libellés de groupes en minuscules, sidebar resserrée (240 px, rail 60 px, 3 groupes, 14 destinations visibles en 1366×768, marque de projet plate), un seul bouton primaire par écran (le bouton Board de la carte équipe et l'anneau bleu du sprint actif sont retirés). Vérifié : audit 66 configurations (0 erreur, 0 contraste, 0 débordement), `bun run check`, `bun run build`.
+- **Rétro appliquée** : workflow CI `.github/workflows/check.yml` (nom `check` ; push et pull request ; Node 26, Bun 1.5.0 ; `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check`, `bun run build`) en plus du workflow `wish-lock` de pzz ; pointeur de navigation ajouté dans `AGENTS.md` (lire l'ADR 0008 et « Interaction and accessibility patterns » de `docs/SCREENS.md` avant de toucher liens, dialogues, tableaux, changements de route, mouvement ou petits écrans) ; note sur les scripts d'audit temporaires dans `docs/HANDOFF.md` ; docs réalignées sur le code.
+- **Vérifié** : les passes ciblées sur le build de production ; `bun run check` (tous les fichiers formatés ; 121 fichiers sans erreur), `bun run build`, `bun run lat:check`. Le workflow CI se déclenchera au prochain push. Non vérifié : lecteurs d'écran réels, téléphone physique, zoom navigateur 200 % explicite, RTL, Firefox/Safari, jeu de 1 000 lignes.
+- **Livrables** : rapport complet dans `docs/reviews/2026-12-27-phase-4-passes-and-code-review.md` et décisions durables dans `docs/adr/0009-phase-4-iteration-and-review-fixes.md` et `docs/adr/0010-flat-panelo-surfaces.md`.
 
 ## Phase 5 — Transmission à ton ami
+
+La base est fusionnée dans `master` et prête à être remise : tout ce qui est décrit ci-dessous est déjà en place (`docs/HANDOFF.md`, `docs/SCREENS.md`, `GLOSSARY.md`, ADR 0001 à 0010, `docs/reviews/`).
 
 ### Par où commencer
 
@@ -335,6 +346,7 @@ Il faut fournir le **point fixe** et la **source de la spec** (issue, fichier de
 2. `docs/SCREENS.md` : pour chaque route, les composants, les données du seed lues et le branchement prévu.
 3. `GLOSSARY.md` et les ADR pour le vocabulaire et le pourquoi des choix.
 4. `docs/reviews/2026-12-27-phase-3-better-interface.md` : la revue d'interface de la Phase 3, ses constats et les conventions à préserver (résumées dans `docs/HANDOFF.md` §9 et `docs/adr/0008-phase-3-interface-review-fixes.md`).
+5. `docs/reviews/2026-12-27-phase-4-passes-and-code-review.md` : les passes ciblées, la `code-review` Standards + Spec et la rétro de la Phase 4 (CI `check`, conventions mobiles et helpers, résumés dans `docs/HANDOFF.md` §9 et `docs/adr/0009-phase-4-iteration-and-review-fixes.md`).
 
 ### Ce qui est simulé
 
@@ -378,6 +390,8 @@ bun run lat:check
 ```
 
 Puis un passage dans `bun run dev` sur les écrans touchés : états vide, chargement, erreur, largeur étroite, clair et sombre. Une revue `better-interface` est recommandée dès qu'un écran change visiblement.
+
+La CI `.github/workflows/check.yml` rejoue `bun install --frozen-lockfile`, `bun run check`, `bun run lat:check` et `bun run build` à chaque push et pull request ; elle ne remplace ni le passage visuel, ni les vérifications d'interruption (dialogue, menu, bascule de thème ouverts et fermés en rafale) après un changement d'overlay.
 
 ## Glossaire des outils
 

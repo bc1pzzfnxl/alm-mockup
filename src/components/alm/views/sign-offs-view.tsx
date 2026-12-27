@@ -222,7 +222,7 @@ export function SignOffsView() {
           })}
         </section>
 
-        <div className="overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+        <div className="overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
           <RecordsTable<SignOffRow>
             headingLevel="h2"
             title="Sign-off requests"

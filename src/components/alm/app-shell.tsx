@@ -108,11 +108,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/releases", label: "Releases", icon: Rocket },
       { href: "/gitlab", label: "GitLab", icon: GitBranch },
       { href: "/activity", label: "Activity log", icon: History },
-    ],
-  },
-  {
-    label: "Workspace",
-    items: [
       { href: "/access", label: "Access", icon: Users },
       { href: "/wiki", label: "Wiki", icon: BookOpen },
     ],
@@ -163,25 +158,25 @@ function SidebarContent({
     if (next.id === project.id) return;
     router.push("/");
     toast(`Switched to ${next.name}`, {
-      description: "The seeded demo data still comes from Mistral.",
+      description: `The seeded demo data still comes from ${project.name}.`,
     });
   };
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       {/* Project switcher */}
-      <div className="flex items-center gap-1 px-3 pt-2.5 pb-1">
+      <div className="flex items-center gap-1 px-2.5 pt-2 pb-0.5">
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={`Project: ${project.name}. Switch project`}
             className={cn(
-              "flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-xl px-2 text-left transition-colors outline-none hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              "flex h-9 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2 text-left transition-colors outline-none hover:bg-white/[0.07] focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               collapsed && "justify-center px-0",
             )}
           >
             <span
               aria-hidden
-              className="grid size-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-[#5b6cf0] to-[#3b49c4] text-[13px] font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25)]"
+              className="grid size-7 shrink-0 place-items-center rounded-md bg-white/10 text-[12px] font-semibold text-white ring-1 ring-white/10 ring-inset"
             >
               {project.name.slice(0, 1)}
             </span>
@@ -236,7 +231,7 @@ function SidebarContent({
             type="button"
             onClick={onToggleCollapse}
             aria-label="Collapse sidebar"
-            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-white/45 transition-colors outline-none hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-white/45 transition-colors outline-none hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
             <PanelLeftClose aria-hidden className="size-[18px]" />
           </button>
@@ -244,7 +239,7 @@ function SidebarContent({
       </div>
 
       {onToggleCollapse && collapsed ? (
-        <div className="flex justify-center px-3 pt-1">
+        <div className="flex justify-center px-2.5 pt-0.5">
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -259,19 +254,19 @@ function SidebarContent({
       {/* Navigation */}
       <nav
         aria-label="Project navigation"
-        className="min-h-0 flex-1 overflow-y-auto px-3 pt-0.5 pb-2 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]"
+        className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-0 pb-1.5 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]"
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             <p
               className={cn(
-                "px-2.5 pt-3 pb-1 text-[10.5px] leading-4 font-semibold tracking-[0.13em] text-white/60 uppercase",
+                "px-2 pt-2.5 pb-0.5 text-[11px] leading-4 font-medium text-white/55",
                 collapsed && "sr-only",
               )}
             >
               {group.label}
             </p>
-            <ul className="flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-px">
               {group.items.map((item) => {
                 const active = isActive(item.href, pathname, activeItemType);
                 const link = (
@@ -280,14 +275,14 @@ function SidebarContent({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                      "flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                       collapsed && "justify-center px-0",
                       active
-                        ? "bg-sidebar-primary text-white shadow-[0_1px_2px_rgb(0_0_0/0.25)]"
+                        ? "bg-sidebar-primary text-white"
                         : "text-white/70 hover:bg-white/[0.07] hover:text-white",
                     )}
                   >
-                    <item.icon aria-hidden className="size-[17px] shrink-0 opacity-90" />
+                    <item.icon aria-hidden className="size-4 shrink-0" />
                     {collapsed ? null : <span className="truncate">{item.label}</span>}
                   </Link>
                 );
@@ -310,7 +305,7 @@ function SidebarContent({
       </nav>
 
       {/* Workspace card + documentation */}
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-white/10 p-2.5">
         {collapsed ? (
           <div className="flex flex-col items-center gap-1.5">
             <Tooltip>
@@ -324,7 +319,7 @@ function SidebarContent({
                   <Building aria-hidden className="size-[18px]" />
                 </Link>
               </TooltipTrigger>
-              <TooltipContent side="right">Atlas administration</TooltipContent>
+              <TooltipContent side="right">{workspace.name} administration</TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -345,18 +340,21 @@ function SidebarContent({
             <Link
               href="/admin"
               onClick={onNavigate}
-              className="block rounded-xl bg-white/[0.06] p-2.5 ring-1 ring-white/10 transition-colors outline-none hover:bg-white/[0.09] focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="block rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10 transition-colors outline-none hover:bg-white/[0.09] focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
-              <div className="flex items-start gap-2.5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/10 text-white">
-                  <Building aria-hidden className="size-4" />
+              <div className="flex items-start gap-2">
+                <span className="grid size-7 shrink-0 place-items-center rounded-md bg-white/10 text-white">
+                  <Building aria-hidden className="size-3.5" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] leading-4 font-semibold text-white">
                     {workspace.name}
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-4 text-white/55">
-                    Administration · {currentUser.jobTitle}
+                  <span
+                    title={`Administration · ${currentUser.jobTitle}`}
+                    className="mt-0.5 block truncate text-[11px] leading-4 text-white/55"
+                  >
+                    {currentUser.jobTitle}
                   </span>
                 </span>
                 <Settings aria-hidden className="size-4 shrink-0 text-white/45" />
@@ -365,7 +363,7 @@ function SidebarContent({
             <Link
               href="/wiki"
               onClick={onNavigate}
-              className="mt-1 flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-white/65 transition-colors outline-none hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              className="mt-0.5 flex h-7 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-white/65 transition-colors outline-none hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <BookOpen aria-hidden className="size-4" />
               Documentation
@@ -396,7 +394,7 @@ function NewProjectDialog({
 }
 
 function NewProjectForm({ onClose }: { onClose: () => void }) {
-  const { addProject } = useApp();
+  const { addProject, workspace } = useApp();
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
   const [description, setDescription] = useState("");
@@ -423,7 +421,8 @@ function NewProjectForm({ onClose }: { onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>New project</DialogTitle>
         <DialogDescription>
-          Create a project in the {`Atlas`} workspace. You can rename it or change its key later.
+          Create a project in the {workspace.name} workspace. You can rename it or change its key
+          later.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -655,7 +654,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <aside
           className={cn(
             "hidden shrink-0 border-r border-sidebar-border/60 bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex lg:flex-col",
-            collapsed ? "w-[68px]" : "w-[252px]",
+            collapsed ? "w-[60px]" : "w-[240px]",
           )}
         >
           <SidebarContent

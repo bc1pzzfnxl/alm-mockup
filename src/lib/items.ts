@@ -5,7 +5,6 @@ import type {
   ItemType,
   Priority,
   Revision,
-  SignOff,
   Sprint,
 } from "@/data/types";
 
@@ -83,10 +82,6 @@ export function progressOf(items: Item[]): Progress {
   return { total, done, percent: total === 0 ? 0 : Math.round((done / total) * 100) };
 }
 
-export function statusProgress(items: Item[], sprintId: string): Progress {
-  return progressOf(sprintItems(items, sprintId));
-}
-
 /**
  * Requirement coverage for the current seed: a requirement is covered when a
  * passed acceptance test points at it. Returns the covered and uncovered items.
@@ -103,11 +98,6 @@ export function requirementCoverage(
     covered: requirements.filter((item) => passedFor.has(item.key)),
     uncovered: requirements.filter((item) => !passedFor.has(item.key)),
   };
-}
-
-/** Sign-offs still waiting for a decision. */
-export function pendingSignOffs(signOffs: SignOff[]): SignOff[] {
-  return signOffs.filter((signOff) => signOff.status === "pending");
 }
 
 /**
@@ -152,7 +142,7 @@ export function formatNumber(value: number): string {
   return new Intl.NumberFormat("en-GB").format(value);
 }
 
-/** Find the active sprint of the seed, or the first one. */
+/** The sprint currently marked active, if any; callers handle the "No active sprint" state. */
 export function activeSprint(sprints: Sprint[]): Sprint | undefined {
-  return sprints.find((sprint) => sprint.status === "active") ?? sprints[0];
+  return sprints.find((sprint) => sprint.status === "active");
 }

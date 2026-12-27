@@ -17,7 +17,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { key } = await params;
   const item = itemsSeed.find((entry) => entry.key === decodeURIComponent(key));
-  return { title: item ? `${item.key} · ${item.title}` : "Item not found" };
+  // Keys created in the browser have no server record yet; the in-app view handles unknown keys.
+  return { title: item ? `${item.key} · ${item.title}` : "Item" };
 }
 
 /** Reads the route params inside Suspense so the shell stays instant while the key resolves. */

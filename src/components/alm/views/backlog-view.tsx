@@ -13,9 +13,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/panelo-ui/ui/dropdown-menu";
-import { cn } from "@/components/panelo-ui/lib/utils";
 import { useApp } from "@/components/alm/app-provider";
-import { ITEM_TYPE_META, PriorityPill, StatusPill, TonePill } from "@/components/alm/item-meta";
+import {
+  ITEM_TYPE_META,
+  IconTile,
+  PriorityPill,
+  StatusPill,
+  TonePill,
+} from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { Panel, ProgressBar } from "@/components/alm/ui";
@@ -45,7 +50,6 @@ function sortForPlanning(list: Item[]): Item[] {
 function BacklogRow({ item, sprints }: { item: Item; sprints: Sprint[] }) {
   const { people, setItemSprint } = useApp();
   const typeMeta = ITEM_TYPE_META[item.type];
-  const TypeIcon = typeMeta.icon;
   const assignee = personById(people, item.assigneeId);
   const currentSprint = sprints.find((sprint) => sprint.id === item.sprintId);
 
@@ -60,15 +64,7 @@ function BacklogRow({ item, sprints }: { item: Item; sprints: Sprint[] }) {
 
   return (
     <li className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/30 sm:px-5">
-      <span
-        className="grid size-8 shrink-0 place-items-center rounded-lg"
-        style={{
-          backgroundColor: `color-mix(in oklab, ${typeMeta.tone} 12%, transparent)`,
-          color: `color-mix(in oklab, ${typeMeta.tone} 72%, var(--foreground))`,
-        }}
-      >
-        <TypeIcon aria-hidden className="size-4" />
-      </span>
+      <IconTile icon={typeMeta.icon} />
       <span className="w-[52px] shrink-0 font-mono text-[11.5px] text-muted-foreground">
         {item.key}
       </span>
@@ -181,15 +177,8 @@ export function BacklogView() {
           const list = sprintItems(items, sprint.id);
           const progress = progressOf(list);
           const status = SPRINT_STATUS[sprint.status];
-          const activeCard = sprint.status === "active";
           return (
-            <Panel
-              key={sprint.id}
-              className={cn(
-                "flex flex-col p-4 sm:p-5",
-                activeCard && "border-primary/45 ring-2 ring-primary/15",
-              )}
-            >
+            <Panel key={sprint.id} className="flex flex-col p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="truncate text-[14px] font-semibold tracking-[-0.01em]">
                   {sprint.name}

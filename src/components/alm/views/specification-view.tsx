@@ -17,7 +17,7 @@ const SPEC_STATUS: Record<SpecSection["status"], { label: string; tone: string }
 
 /** Specification: sticky table of contents next to the agreed scope, section by section. */
 export function SpecificationView() {
-  const { specSections, people } = useApp();
+  const { specSections, people, project } = useApp();
 
   return (
     <div className="flex flex-col gap-5">
@@ -25,7 +25,7 @@ export function SpecificationView() {
         eyebrow="Overview"
         title="Specification"
         badge={<TonePill tone="var(--alm-blue)">v3</TonePill>}
-        description="The agreed scope and behaviour of Mistral, section by section."
+        description={`The agreed scope and behaviour of ${project.name}, section by section.`}
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">

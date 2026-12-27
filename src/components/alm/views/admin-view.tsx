@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { useApp } from "@/components/alm/app-provider";
 import { TonePill } from "@/components/alm/item-meta";
 import { PageHeader } from "@/components/alm/page-header";
+import { pluralize } from "@/lib/format";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { Panel } from "@/components/alm/ui";
 import type { AccessRole } from "@/data/types";
@@ -81,7 +82,7 @@ export function AdminView() {
       <PageHeader
         eyebrow={`${workspace.name} · Workspace`}
         title="Administration"
-        description="Workspace settings, members and roles for Atlas."
+        description={`Workspace settings, members and roles for ${workspace.name}.`}
       />
 
       <div className="flex max-w-4xl flex-col gap-5">
@@ -178,8 +179,8 @@ export function AdminView() {
             <div>
               <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Members</h2>
               <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-                {people.length} {people.length === 1 ? "person" : "people"} in {workspace.name},
-                with the access they hold in Mistral.
+                {pluralize(people.length, "person", "people")} in {workspace.name}, with the access
+                they hold in {project?.name ?? "the project"}.
               </p>
             </div>
             <Link
@@ -220,7 +221,7 @@ export function AdminView() {
         <Panel className="p-5">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Roles and permissions</h2>
           <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-            What each access role can do in Mistral.
+            What each access role can do in {project?.name ?? "the project"}.
           </p>
 
           <ul className="mt-4 flex flex-col gap-3 sm:hidden">

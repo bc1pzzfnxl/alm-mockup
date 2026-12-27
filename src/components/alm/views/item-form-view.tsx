@@ -92,6 +92,7 @@ export function ItemFormView({
     people,
     sprints,
     releases,
+    workspace,
     project,
     currentUser,
     createItem,
@@ -135,7 +136,11 @@ export function ItemFormView({
     return (
       <div className="flex flex-col gap-5">
         <PageHeader
-          crumbs={[{ label: "Atlas" }, { label: "Mistral", href: "/" }, { label: "Items" }]}
+          crumbs={[
+            { label: workspace.name },
+            { label: project.name, href: "/" },
+            { label: "Items" },
+          ]}
           title="Item not found"
           description={`No item with the key ${itemKey} exists in this project.`}
         />
@@ -219,7 +224,7 @@ export function ItemFormView({
       {existing ? (
         <PageHeader
           crumbs={[
-            { label: "Atlas" },
+            { label: workspace.name },
             { label: project.name, href: "/" },
             { label: ITEM_TYPE_META[existing.type].plural, href: TYPE_HREFS[existing.type] },
             { label: existing.key },

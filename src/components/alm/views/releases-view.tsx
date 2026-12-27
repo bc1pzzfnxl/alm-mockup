@@ -21,7 +21,7 @@ import { PageHeader } from "@/components/alm/page-header";
 import { Panel, ProgressBar } from "@/components/alm/ui";
 import { DEMO_NOW } from "@/data";
 import type { Release } from "@/data/types";
-import { daysBetween, formatDate, formatRange } from "@/lib/format";
+import { daysBetween, formatDate, formatRange, pluralize } from "@/lib/format";
 import { progressOf } from "@/lib/items";
 
 const RELEASE_STATUS: Record<Release["status"], { label: string; tone: string; bar: string }> = {
@@ -227,7 +227,7 @@ function NewReleaseDialog({
 }
 
 function NewReleaseForm({ onClose }: { onClose: () => void }) {
-  const { addRelease, releases } = useApp();
+  const { addRelease, releases, project } = useApp();
   const [version, setVersion] = useState("");
   const [name, setName] = useState("");
   const [theme, setTheme] = useState("");
@@ -261,7 +261,7 @@ function NewReleaseForm({ onClose }: { onClose: () => void }) {
       <DialogHeader>
         <DialogTitle>New release</DialogTitle>
         <DialogDescription>
-          Plan a version of Mistral. It starts today and runs to the target date you choose.
+          Plan a version of {project.name}. It starts today and runs to the target date you choose.
         </DialogDescription>
       </DialogHeader>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
@@ -337,7 +337,7 @@ function NewReleaseForm({ onClose }: { onClose: () => void }) {
 
 /** Releases: roadmap timeline, release cards with live scope progress, and a New release dialog. */
 export function ReleasesView() {
-  const { releases, items } = useApp();
+  const { releases, items, project } = useApp();
   const [creating, setCreating] = useState(false);
 
   return (
@@ -345,7 +345,7 @@ export function ReleasesView() {
       <PageHeader
         eyebrow="Governance"
         title="Releases"
-        description="Scope, dates and readiness for every version of Mistral. Progress counts the items attached to each release."
+        description={`Scope, dates and readiness for every version of ${project.name}. Progress counts the items attached to each release.`}
         actions={
           <Button type="button" onClick={() => setCreating(true)}>
             <Plus aria-hidden />
@@ -388,7 +388,7 @@ export function ReleasesView() {
                 <div className="flex items-center justify-between gap-2 text-[12.5px]">
                   <span className="font-medium">{progress.percent}% done</span>
                   <span className="text-muted-foreground">
-                    {progress.done} of {progress.total} items
+                    {progress.done} of {pluralize(progress.total, "item")}
                   </span>
                 </div>
                 <ProgressBar
@@ -399,8 +399,8 @@ export function ReleasesView() {
                 />
               </div>
               <p className="mt-3 text-[12px] text-muted-foreground">
-                {requirements} requirement{requirements === 1 ? "" : "s"} · {tests} test case
-                {tests === 1 ? "" : "s"} · {defects} defect{defects === 1 ? "" : "s"} in scope
+                {pluralize(requirements, "requirement")} · {pluralize(tests, "test case")} ·{" "}
+                {pluralize(defects, "defect")} in scope
               </p>
               <p className="mt-auto pt-4 text-[12px] text-muted-foreground">
                 {release.status === "released"

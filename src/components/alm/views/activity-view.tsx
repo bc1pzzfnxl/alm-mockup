@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import { RecordsTable, type Column, type View } from "@/components/panelo-ui/blocks/tables/two";
 import { useApp } from "@/components/alm/app-provider";
-import { ACTIVITY_KIND_META, TonePill } from "@/components/alm/item-meta";
+import { ACTIVITY_KIND_META, IconTile, TonePill } from "@/components/alm/item-meta";
 import { PersonAvatar } from "@/components/alm/person-avatar";
 import { personById } from "@/data";
 import type { ActivityEntry, ActivityKind } from "@/data/types";
@@ -18,7 +18,7 @@ const KINDS = Object.keys(ACTIVITY_KIND_META) as ActivityKind[];
 
 /** Activity log: Panelo's RecordsTable over the shared activity feed. */
 export function ActivityView() {
-  const { activity, people, items } = useApp();
+  const { activity, people, items, project } = useApp();
   const router = useRouter();
 
   const rows = useMemo<ActivityRow[]>(
@@ -48,20 +48,11 @@ export function ActivityView() {
         width: 300,
         cell: (row) => {
           const meta = ACTIVITY_KIND_META[row.kind];
-          const KindIcon = meta.icon;
           const linked =
             row.subjectKey !== null && items.some((item) => item.key === row.subjectKey);
           return (
             <div className="flex min-w-0 items-start gap-2.5 py-0.5">
-              <span
-                className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg"
-                style={{
-                  backgroundColor: `color-mix(in oklab, ${meta.tone} 11%, transparent)`,
-                  color: `color-mix(in oklab, ${meta.tone} 70%, var(--foreground))`,
-                }}
-              >
-                <KindIcon aria-hidden className="size-3.5" />
-              </span>
+              <IconTile icon={meta.icon} className="mt-0.5 size-7" iconClassName="size-3.5" />
               <span className="min-w-0">
                 {linked && row.subjectKey ? (
                   <Link
@@ -160,10 +151,10 @@ export function ActivityView() {
   );
 
   return (
-    <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
+    <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl bg-card text-card-foreground ring-1 ring-border/70">
       <RecordsTable<ActivityRow>
         title="Activity log"
-        description="Every recorded change in Mistral, newest first. Filter by type or actor, search across entries, and export the visible rows."
+        description={`Every recorded change in ${project.name}, newest first. Filter by type or actor, search across entries, and export the visible rows.`}
         rows={rows}
         columns={columns}
         views={views}

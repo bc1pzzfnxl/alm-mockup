@@ -15,6 +15,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/components/panelo-ui/lib/utils";
+import { useApp } from "@/components/alm/app-provider";
 import { PageHeader } from "@/components/alm/page-header";
 import { Panel } from "@/components/alm/ui";
 
@@ -61,6 +62,7 @@ function applyTheme(theme: Theme) {
 
 /** Settings: appearance, notifications and project defaults kept in memory (theme in localStorage). */
 export function SettingsView() {
+  const { project } = useApp();
   // Reads the theme from <html> and follows the app's theme toggle; the server snapshot is "light".
   const theme = useSyncExternalStore(subscribeTheme, readTheme, () => "light" as Theme);
 
@@ -94,7 +96,7 @@ export function SettingsView() {
       <PageHeader
         eyebrow="Account"
         title="Settings"
-        description="Preferences for how Mistral looks and notifies you."
+        description={`Preferences for how ${project.name} looks and notifies you.`}
       />
 
       <form onSubmit={save} noValidate className="flex max-w-3xl flex-col gap-5">
@@ -163,7 +165,7 @@ export function SettingsView() {
         <Panel className="p-5">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Notifications</h2>
           <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-            Choose what Mistral tells you about.
+            Choose what {project.name} tells you about.
           </p>
 
           <div className="mt-4 flex flex-col divide-y divide-border/60">
@@ -180,7 +182,7 @@ export function SettingsView() {
                   id="notify-digest-hint"
                   className="mt-1 text-[12.5px] leading-4 text-muted-foreground"
                 >
-                  A daily summary of changes in Mistral
+                  A daily summary of changes in {project.name}
                 </p>
               </div>
               <Switch
@@ -247,7 +249,7 @@ export function SettingsView() {
         <Panel className="p-5">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Project defaults</h2>
           <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
-            Where Mistral opens and which item type new items start as.
+            Where {project.name} opens and which item type new items start as.
           </p>
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
