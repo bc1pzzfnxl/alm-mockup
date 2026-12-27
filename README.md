@@ -5,6 +5,7 @@ A production-looking, **UI-only** mockup of an ALM (Application Lifecycle Manage
 - **20 static page routes + 1 dynamic route `/items/[key]` (prerendered for the 26 seeded items) + a 404 page** — 21 page files under `src/app/(app)/` plus `src/app/not-found.tsx`.
 - **No backend**: typed seed data in `src/data/`, in-memory state in a React context (`src/components/alm/app-provider.tsx`), no network calls. A reload resets the demo; only the light/dark preference (`localStorage["panelo:theme"]`) persists.
 - Reference screens of the old UI: [`docs/reference/project-home.jpg`](docs/reference/project-home.jpg) and [`docs/reference/create-item.jpg`](docs/reference/create-item.jpg).
+- **Phases 0–3 delivered**: framing, technical base, screens, then the `better-interface` review with its fixes — record in [`docs/reviews/2026-12-27-phase-3-better-interface.md`](docs/reviews/2026-12-27-phase-3-better-interface.md) and rules in [`docs/adr/0008`](docs/adr/0008-phase-3-interface-review-fixes.md).
 
 ## Stack
 
@@ -110,7 +111,8 @@ docs/
   SCREENS.md                Route ↔ components ↔ seed ↔ backend map
   HANDOFF.md                How to take over and wire the backend
   WORKFLOW.md               The development workflow, in French
-  adr/                      Architecture Decision Records 0001–0007 (English)
+  adr/                      Architecture Decision Records 0001–0008 (English)
+  reviews/                  Interface review records (Phase 3 better-interface)
   reference/                The two screenshots of the old UI
 lat.md/                     lat.md knowledge graph (architecture, screens)
 .agents/skills/             pzz skills + pinned react-best-practices skill
@@ -120,10 +122,11 @@ GLOSSARY.md                 Shared ALM and tooling vocabulary
 ## Documentation
 
 - [`docs/SCREENS.md`](docs/SCREENS.md) — route-by-route map: view, purpose, seed state, mutations, backend hook, plus the data source map and action → endpoint table.
-- [`docs/HANDOFF.md`](docs/HANDOFF.md) — the takeover guide: what is real vs simulated, replacing the seed with your backend, adding routes and blocks, QA checklist.
+- [`docs/HANDOFF.md`](docs/HANDOFF.md) — the takeover guide: what is real vs simulated, replacing the seed with your backend, adding routes and blocks, interaction and accessibility conventions, QA checklist.
 - [`docs/WORKFLOW.md`](docs/WORKFLOW.md) — **French**. The step-by-step workflow followed for this project: framing, setup, screens, interface review, iteration, handoff.
+- [`docs/reviews/2026-12-27-phase-3-better-interface.md`](docs/reviews/2026-12-27-phase-3-better-interface.md) — the Phase 3 interface review: scope and coverage, 18 findings with before/after, false positives, verification, `Approve` verdict and the items not verified by machine.
 - [`GLOSSARY.md`](GLOSSARY.md) — shared vocabulary for the ALM domain and the tooling.
-- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs (0001 stack, 0002 Panelo and complements, 0003 UI-only mock, 0004 colours, 0005 vendored skill, 0006 routes, 0007 Phase 2 chart and route adjustments).
+- [`docs/adr/`](docs/adr) — accepted decisions with their context and trade-offs (0001 stack, 0002 Panelo and complements, 0003 UI-only mock, 0004 colours, 0005 vendored skill, 0006 routes, 0007 Phase 2 chart and route adjustments, 0008 Phase 3 interface review fixes).
 - [`AGENTS.md`](AGENTS.md) — agent guidance, commands and conventions.
 
 ## How components are sourced
@@ -142,22 +145,25 @@ Installed Panelo items: `dashboard-pages-16`, `sidebars-4`, `tables-1`, `tables-
 
 Imported by app routes: Panelo `RecordsTable` (`blocks/tables/two`) in six list screens, `PieChart` (`blocks/charts/pie-chart.tsx`) on Project home and Charts, and `ThemeToggle` / `flipTheme` (`blocks/dashboard-pages/sixteen/parts.tsx`) in the shell. The rest of `src/components/panelo-ui/blocks/` is installed reference kit, not imported.
 
-Two Panelo files carry local patches — re-check them after any `shadcn add --overwrite`:
+Patched Panelo and shadcn files carry local edits — re-check them after any `shadcn add --overwrite` (full list in [`docs/SCREENS.md`](docs/SCREENS.md) → "Patches to Panelo files"):
 
-- `blocks/tables/two/records-table.tsx`: optional `description` and `actions` props, Invite/Share cluster only when `onShare` is passed, wrapping row heights (`h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) instead of fixed heights.
+- `blocks/tables/two/records-table.tsx`: optional `description`, `actions` and `headingLevel` (`"h1"` / `"h2"`) props, Invite/Share cluster only when `onShare` is passed, wrapping row heights (`h-auto min-h-[42px]` / `min-h-[41px] py-1.5`) instead of fixed heights, higher-contrast text levels and invisible `before:` hit areas (≥ 24 px) for the row checkbox and drag handle.
 - `blocks/dashboard-pages/sixteen/parts.tsx`: `getBoundingClientRect()` instead of the unused `offsetHeight` expression in `flipTheme`.
+- `panelo-ui/ui/dialog.tsx`, `sheet.tsx`, `button.tsx`, `toggle.tsx`, `tabs.tsx` and `ui/button.tsx`, `badge.tsx`, `switch.tsx`: `overscroll-contain` on dialog and sheet content; explicit transition property lists instead of `transition-all` (Phase 3).
+
+Interaction and accessibility rules from the Phase 3 review ([`docs/adr/0008`](docs/adr/0008-phase-3-interface-review-fixes.md)): text links use `text-alm-blue` (never `text-primary`), `--destructive` is `#b42318` light / `#f28b82` dark, reduced motion is handled by a global reset in `src/app/globals.css`, dialogs keep their root mounted with a form child that unmounts on close, and `AppShell` handles scroll and focus on route changes.
 
 Bklit UI was **not installed** in Phase 2: its Gantt and gauge pull dozens of files plus `motion`, `d3-shape` and `@number-flow/react`. Charts use Panelo `PieChart` and token-driven SVG/CSS, and `@bklit` stays registered for later ([`docs/adr/0007`](docs/adr/0007-phase-2-chart-and-route-adjustments.md)). Cilo is deliberately not used: its registry only supports shadcn projects on Base UI, while this project runs on the UI SDK base.
 
 ## Checks
 
-| Command             | Result at the end of Phase 2                                                                                    |
+| Command             | Result after Phase 3                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `bun run check`     | 123 files, 0 errors, 0 warnings                                                                                 |
 | `bun run build`     | Succeeds on the Bun runtime: 50 static pages, including the 26 item pages + partial prerender of `/items/[key]` |
 | `bun run lat:check` | Passes                                                                                                          |
 
-The screens were verified manually against `bun run dev` with headless Chrome (every route in light mode, Home in dark, mobile 390×844, plus create/edit/delete, palette, theme, sign-off, document, release and wiki-search flows). No automated browser tests are committed yet.
+The screens were verified manually against `bun run dev` with headless Chrome in Phase 2, then re-audited in Phase 3 on the production build (`bun run start`) across 66 page-configurations (22 URLs × light 1440×900, dark 1440×900, light 320×800): 0 page errors, 0 contrast failures, 0 horizontal overflow, 0 unnamed real controls, clean heading outlines, plus keyboard walks, route-change scroll/focus and dialog focus restore. Real screen readers, physical touch devices, explicit 200 % browser zoom, RTL and Firefox/Safari were not verified. The audit scripts were temporary and live outside the repository; no automated browser tests are committed.
 
 ## Known limits
 
@@ -165,6 +171,7 @@ The screens were verified manually against `bun run dev` with headless Chrome (e
 - The project switcher and `New project` are cosmetic; created projects appear in the switcher but the data stays Mistral's.
 - Invite, document download, GitLab data, notifications, admin settings and project defaults are simulated.
 - Routes are flat (no `/projects/[id]`); sidebar submenus are left for the friend to design. Bklit charts are not installed.
+- Accessibility is verified with headless Chrome and the accessibility tree only; real screen readers, physical touch, explicit 200 % zoom, RTL and Firefox/Safari remain unverified ([review record](docs/reviews/2026-12-27-phase-3-better-interface.md)).
 
 ## License notes
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 
 import { RecordsTable, type Column, type View } from "@/components/panelo-ui/blocks/tables/two";
 import { useApp } from "@/components/alm/app-provider";
@@ -48,6 +49,8 @@ export function ActivityView() {
         cell: (row) => {
           const meta = ACTIVITY_KIND_META[row.kind];
           const KindIcon = meta.icon;
+          const linked =
+            row.subjectKey !== null && items.some((item) => item.key === row.subjectKey);
           return (
             <div className="flex min-w-0 items-start gap-2.5 py-0.5">
               <span
@@ -60,9 +63,19 @@ export function ActivityView() {
                 <KindIcon aria-hidden className="size-3.5" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[13px] leading-5 font-medium text-foreground">
-                  {row.subject}
-                </span>
+                {linked && row.subjectKey ? (
+                  <Link
+                    href={`/items/${encodeURIComponent(row.subjectKey)}`}
+                    onClick={(event) => event.stopPropagation()}
+                    className="-my-0.5 block cursor-pointer rounded-sm py-0.5 text-[13px] leading-5 font-medium text-foreground transition-colors outline-none hover:text-alm-blue focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {row.subject}
+                  </Link>
+                ) : (
+                  <span className="block text-[13px] leading-5 font-medium text-foreground">
+                    {row.subject}
+                  </span>
+                )}
                 <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">
                   {row.detail}
                 </span>
@@ -127,7 +140,7 @@ export function ActivityView() {
         text: (row) => row.subjectKey ?? "",
       },
     ];
-  }, [people]);
+  }, [items, people]);
 
   const views = useMemo<View[]>(
     () => [

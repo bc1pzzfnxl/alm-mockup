@@ -10,6 +10,8 @@ Every signed-in screen renders inside one shell: top bar, navy sidebar, command 
 - [[src/components/alm/app-shell.tsx]] defines `NAV_GROUPS` (Overview, Work, Governance, Workspace) and `UTILITY_PAGES` (`/admin`, `/settings`). The sidebar collapses to a 68 px rail, becomes a left sheet on mobile and feeds the `⌘K` palette with recent items and actions.
 - Active navigation: `/items/new` highlights Backlog and sprints; `/items/[key]` highlights Requirements, Acceptance tests or Backlog and sprints depending on the item's type; every other entry matches by prefix.
 - The New project dialog calls `addProject`; the project switcher lists created projects but the data remains Mistral's.
+- Route changes scroll `<main>` to top and focus the new `<h1>` through a `pathname` effect in `AppShell`; `main:focus, h1:focus` is outline-free in [[src/app/globals.css]].
+- Below `sm`, "New project" is icon-only with `aria-label="New project"`, and the Go-to button's `aria-label` begins with its visible label `Go to…`.
 
 ## Data and state
 
@@ -43,6 +45,7 @@ Items are created, read, edited and deleted through one form component and liste
 - [[src/components/alm/views/item-form-view.tsx]] powers `/items/new` (create) and `/items/[key]` (edit): title ≥ 3 characters and reason ≥ 3 characters, read-only key preview from `nextItemKey`, revision preview or `revisionHistory` list, and a delete confirmation dialog.
 - Create calls `createItem`, navigates to `/items/[key]` and starts a test case as `not-run`; edit calls `updateItem` and bumps the revision; delete calls `deleteItem` and redirects to `TYPE_HREFS[type]`.
 - An unknown key renders the in-app "Item not found" empty state, not the 404 page.
+- Table title cells are real `<Link>` or `<button type="button">` controls (with `stopPropagation` and a `focus-visible` ring) while the row click stays for pointer users; the five dialogs keep their `<Dialog>` root mounted and unmount only the form body on close.
 
 ## Planning and quality
 
@@ -67,6 +70,19 @@ Workspace pages are lighter read-mostly screens in the same shell; their edits a
 These rules hold for every screen and are checked before a change is called done.
 
 - Colour comes from tokens in [[src/app/globals.css]] (`--alm-*`, shadcn semantic tokens, `--chart-*`); the only literal colours outside Panelo blocks sit in [[src/components/alm/person-avatar.tsx]] and the project-tile gradient in `app-shell.tsx`.
+- Text links use `text-alm-blue` (`#4354d2` light, `#7f8df2` dark); `--primary` is a fill token whose dark value (`#4c5fe0`) fails text contrast. `--destructive` is `#b42318` light and `#f28b82` dark.
 - All views live in `src/components/alm/views/`, start with `"use client"` when they call `useApp()`, and compose [[src/components/alm/ui.tsx]] (`Panel`, `StatCard`, `ProgressBar`, `EmptyState`, `CardLabel`) with [[src/components/alm/page-header.tsx]].
-- `RecordsTable` (`src/components/panelo-ui/blocks/tables/two/records-table.tsx`) is patched: `description`/`actions` props, `onShare` gate, wrapping row heights; `sixteen/parts.tsx` uses `getBoundingClientRect()`. Re-check both after any `shadcn add --overwrite`.
-- Screens must hold at 320–390 px width, keyboard-only use, light and dark themes, and the empty, loading, error and worst-case-data states listed in [[docs/HANDOFF.md]].
+- One `<h1>` per screen: `PageHeader` renders it, and tables on pages that already have one pass `headingLevel="h2"` to `RecordsTable` (Documents, Access, Impact and sign-offs).
+- `RecordsTable` (`src/components/panelo-ui/blocks/tables/two/records-table.tsx`) is patched: `description`/`actions`/`headingLevel` props, `onShare` gate, wrapping row heights, `text-foreground/70–75` or full foreground on secondary text, and invisible `before:` hit areas of at least 24×24 px on the row checkbox and drag handle. `sixteen/parts.tsx` uses `getBoundingClientRect()`; Panelo and shadcn dialog, sheet, button, toggle, tabs, badge and switch variants carry `overscroll-contain` or explicit transition lists. Re-check all of these after any `shadcn add --overwrite`.
+- Motion respects `prefers-reduced-motion` through one global reset in [[src/app/globals.css]]; new animation inherits it and must not remove the block.
+- Dialogs keep the `<Dialog>` root mounted with controlled `open`/`onOpenChange`; only the form child unmounts on close, and inputs carry no native `autoFocus` so UI SDK restores focus to the trigger.
+- Small screens: "New project" is icon-only below `sm`, `/admin` stacks its roles matrix into role cards below `sm` and shows a `tabIndex={0}` scroll region with `overscroll-contain` from `sm` up, and nothing overflows horizontally at 320 px.
+- Screens must hold at 320–390 px width, keyboard-only use (table title cells are real links or buttons), light and dark themes, and the empty, loading, error and worst-case-data states listed in [[docs/HANDOFF.md]].
+
+## Accessibility review
+
+The Phase 3 `better-interface` review is recorded in [[docs/reviews/2026-12-27-phase-3-better-interface.md]]; the durable rules are in [[docs/adr/0008-phase-3-interface-review-fixes.md]].
+
+- The review audited 22 URLs × 3 configurations (light 1440×900, dark 1440×900, light 320×800) with headless Chrome/CDP plus keyboard walks; verdict `Approve` after fixes.
+- Verified by machine: zero page errors, contrast failures, horizontal overflow, unnamed real controls or `aria-hidden` focusables; clean heading outlines; route-change scroll/focus; dialog focus restore.
+- Not verified: real screen readers (NVDA, VoiceOver), physical touch devices, explicit 200 % browser zoom, RTL mirroring, Firefox and Safari.

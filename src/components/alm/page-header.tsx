@@ -41,7 +41,7 @@ export function PageHeader({
                   {crumb.href && !last ? (
                     <Link
                       href={crumb.href}
-                      className="rounded-sm transition-colors hover:text-foreground"
+                      className="inline-block rounded-sm py-0.5 -my-0.5 transition-colors hover:text-foreground"
                     >
                       {crumb.label}
                     </Link>
@@ -51,7 +51,7 @@ export function PageHeader({
                     </span>
                   )}
                   {!last ? (
-                    <span aria-hidden className="text-muted-foreground/50">
+                    <span aria-hidden className="text-muted-foreground">
                       /
                     </span>
                   ) : null}
@@ -65,7 +65,7 @@ export function PageHeader({
       {back ? (
         <Link
           href={back.href}
-          className="inline-flex w-fit items-center gap-1.5 rounded-md text-[13px] font-medium text-primary transition-colors hover:text-primary/80"
+          className="inline-flex h-7 w-fit items-center gap-1.5 rounded-md text-[13px] font-medium text-alm-blue transition-colors hover:text-alm-blue/80"
         >
           <ArrowLeft aria-hidden className="size-4" />
           {back.label}

@@ -219,7 +219,7 @@ export function ChartsView() {
               label="Requirement coverage"
             />
             <p className="mt-2 text-[12px] leading-4 text-muted-foreground">
-              <Link href="/requirements" className="font-medium text-primary hover:underline">
+              <Link href="/requirements" className="font-medium text-alm-blue hover:underline">
                 Open requirements
               </Link>{" "}
               to close the remaining gaps.

@@ -75,6 +75,8 @@ export type RecordsTableProps<T extends { id: string }> = {
   description?: string;
   /** Page-level actions rendered beside the heading (ALM addition). */
   actions?: ReactNode;
+  /** Heading level for the table title; use "h2" when the page already has its own h1 (ALM addition). */
+  headingLevel?: "h1" | "h2";
   rows: T[];
   columns: Column<T>[];
   views?: View[];
@@ -96,9 +98,9 @@ const focusRing =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background";
 const SELECTED = "color-mix(in oklch, var(--tone-blue-solid) 8%, var(--card))";
 const toolText =
-  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] px-1.5 text-[15px] leading-5 font-medium text-foreground/50 transition-colors hover:bg-foreground/[0.05] hover:text-foreground/80 aria-expanded:bg-foreground/[0.05] aria-expanded:text-foreground/80";
+  "flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] px-1.5 text-[15px] leading-5 font-medium text-foreground/75 transition-colors hover:bg-foreground/[0.05] hover:text-foreground aria-expanded:bg-foreground/[0.05] aria-expanded:text-foreground";
 const iconButton =
-  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-[7px] text-foreground/50 transition-colors hover:bg-foreground/[0.05] hover:text-foreground/80";
+  "grid size-7 shrink-0 cursor-pointer place-items-center rounded-[7px] text-foreground/75 transition-colors hover:bg-foreground/[0.05] hover:text-foreground";
 
 function Tip({ label, children }: { label: string; children: ReactElement }) {
   return (
@@ -117,6 +119,7 @@ export function RecordsTable<T extends { id: string }>({
   emoji,
   description,
   actions,
+  headingLevel = "h1",
   rows,
   columns,
   views: initialViews = [{ id: "all", label: "All Records" }],
@@ -307,6 +310,7 @@ export function RecordsTable<T extends { id: string }>({
   const filterable = columns.filter((c) => c.filter);
   const sortable = columns.filter((c) => c.sortValue);
   const tableWidth = columns.reduce((n, c) => n + c.width, 0);
+  const Heading = headingLevel;
 
   return (
     <div
@@ -417,14 +421,14 @@ export function RecordsTable<T extends { id: string }>({
 
       <div className="flex min-h-0 flex-1 flex-col px-4 @3xl:px-20">
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 @3xl:mt-[18px]">
-          <h1 className="flex items-center gap-2.5 text-[20px] leading-[30px] font-semibold tracking-[-0.012em] @3xl:text-[23px]">
+          <Heading className="flex items-center gap-2.5 text-[20px] leading-[30px] font-semibold tracking-[-0.012em] @3xl:text-[23px]">
             {emoji ? (
               <span aria-hidden className="text-[26px] leading-none @3xl:text-[30px]">
                 {emoji}
               </span>
             ) : null}
             {title}
-          </h1>
+          </Heading>
           {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
         </div>
         {description ? (
@@ -474,8 +478,8 @@ export function RecordsTable<T extends { id: string }>({
                       onDoubleClick={() => custom && setRenaming(v.id)}
                       title={custom ? "Double-click to rename" : undefined}
                       className={cn(
-                        "flex h-full cursor-pointer items-center gap-[11px] ps-2.5 pe-2 text-[15px] leading-5 font-medium whitespace-nowrap text-foreground/50 transition-colors hover:text-foreground/80",
-                        active && "text-foreground/85",
+                        "flex h-full cursor-pointer items-center gap-[11px] ps-2.5 pe-2 text-[15px] leading-5 font-medium whitespace-nowrap text-foreground/75 transition-colors hover:text-foreground",
+                        active && "text-foreground",
                         "outline-none focus-visible:underline focus-visible:underline-offset-4",
                       )}
                     >
@@ -540,11 +544,11 @@ export function RecordsTable<T extends { id: string }>({
                       <DropdownMenuSub key={col.id}>
                         <DropdownMenuSubTrigger className="gap-2">
                           {col.icon ? (
-                            <col.icon className="size-4 text-foreground/55" aria-hidden />
+                            <col.icon className="size-4 text-foreground/70" aria-hidden />
                           ) : null}
                           <span className="flex-1">{col.header}</span>
                           {active.length ? (
-                            <span className="text-[12px] text-foreground/50 tabular-nums">
+                            <span className="text-[12px] text-foreground/75 tabular-nums">
                               {active.length}
                             </span>
                           ) : null}
@@ -648,7 +652,7 @@ export function RecordsTable<T extends { id: string }>({
             {searching ? (
               <label className="relative flex h-7 items-center">
                 <Search
-                  className="pointer-events-none absolute start-2 size-3.5 text-foreground/45"
+                  className="pointer-events-none absolute start-2 size-3.5 text-foreground/65"
                   aria-hidden
                 />
                 <Input
@@ -667,7 +671,7 @@ export function RecordsTable<T extends { id: string }>({
                     type="button"
                     aria-label="Clear search"
                     onClick={() => (setQuery(""), searchInput.current?.focus())}
-                    className="absolute end-1.5 grid size-4 cursor-pointer place-items-center text-foreground/50 hover:text-foreground"
+                    className="absolute end-1.5 grid size-4 cursor-pointer place-items-center text-foreground/70 hover:text-foreground"
                   >
                     <X className="size-3" aria-hidden />
                   </button>
@@ -726,7 +730,7 @@ export function RecordsTable<T extends { id: string }>({
                         active ? (sort!.dir === "asc" ? "ascending" : "descending") : undefined
                       }
                       className={cn(
-                        "border-e border-border/90 p-0 text-start font-normal text-foreground/45 last:border-e-0",
+                        "border-e border-border/90 p-0 text-start font-normal text-foreground/75 last:border-e-0",
                         i === 0 &&
                           "sticky start-0 z-10 bg-card before:pointer-events-none before:absolute before:inset-y-0 before:-start-7 before:w-7 before:bg-card",
                       )}
@@ -861,7 +865,7 @@ export function RecordsTable<T extends { id: string }>({
                                           : undefined
                                     }
                                     className={cn(
-                                      "absolute top-1/2 -start-6 grid h-6 w-4 -translate-y-1/2 cursor-grab place-items-center rounded-[4px] text-foreground/35 opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 hover:text-foreground/70 active:cursor-grabbing",
+                                      "absolute top-1/2 -start-6 grid h-6 w-4 -translate-y-1/2 cursor-grab place-items-center rounded-[4px] text-foreground/65 before:absolute before:inset-x-[-4px] before:inset-y-0 before:content-[''] opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 hover:text-foreground/70 active:cursor-grabbing",
                                       isSelected && "opacity-100",
                                       focusRing,
                                     )}
@@ -915,7 +919,7 @@ export function RecordsTable<T extends { id: string }>({
                 <tr>
                   <td
                     colSpan={columns.length}
-                    className="h-40 text-center text-[14px] text-foreground/55"
+                    className="h-40 text-center text-[14px] text-foreground/75"
                   >
                     No records match.{" "}
                     <button
@@ -937,7 +941,7 @@ export function RecordsTable<T extends { id: string }>({
 
         {/* ------------------------------ Footer ------------------------------ */}
         <div
-          className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-[13px] text-foreground/55"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-[13px] text-foreground/75"
           style={{ maxWidth: tableWidth }}
         >
           <span aria-live="polite" className="flex items-center gap-2">
@@ -1023,7 +1027,7 @@ export function RecordsTable<T extends { id: string }>({
 
 /** A small square box: blue when ticked, a grey dash when some rows are. */
 const checkboxClass =
-  "size-[13px] cursor-pointer rounded-[3px] border-foreground/25 bg-card shadow-none data-checked:border-tone-blue-solid data-checked:bg-tone-blue-solid data-checked:text-white data-indeterminate:border-foreground/30 data-indeterminate:bg-card data-indeterminate:text-foreground/55 [&_svg]:size-[11px]";
+  "relative size-[13px] cursor-pointer rounded-[3px] border-foreground/25 before:absolute before:-inset-1.5 before:content-[''] bg-card shadow-none data-checked:border-tone-blue-solid data-checked:bg-tone-blue-solid data-checked:text-white data-indeterminate:border-foreground/30 data-indeterminate:bg-card data-indeterminate:text-foreground/75 [&_svg]:size-[11px]";
 
 export type { Column } from "./columns";
 export type { Tone };

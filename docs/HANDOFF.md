@@ -146,20 +146,36 @@ bunx --bun shadcn@latest add <shadcn-primitive>
 
 - Registries in `components.json`: `@panelo` → `https://www.paneloui.com/r/{name}.json`, `@bklit` → `https://bklit.com/r/{name}.json`. Always take the **UI SDK edition** (`@panelo/<item>`), never `-base`. Cilo is not registered: it only supports Base UI shadcn projects and its registry rejects UI SDK projects.
 - Panelo items land in `src/components/panelo-ui/`; replace their demo data with `useApp()` data, remove demo text and palettes, and keep colours on tokens.
-- **Two files are patched** — re-check them after any re-add or `--overwrite`:
-  - `src/components/panelo-ui/blocks/tables/two/records-table.tsx`: optional `description` and `actions` props; the Invite/Share cluster renders only when `onShare` is passed; rows and wrappers use `h-auto min-h-[42px]` / `min-h-[41px] py-1.5` instead of fixed heights so two-line cells are not clipped.
+- **Patched Panelo files** — re-check them after any re-add or `--overwrite` (details in `docs/SCREENS.md` → "Patches to Panelo files"):
+  - `src/components/panelo-ui/blocks/tables/two/records-table.tsx`: optional `description`, `actions` and `headingLevel` (`"h1"` default, `"h2"` under a page `h1`) props; the Invite/Share cluster renders only when `onShare` is passed; rows and wrappers use `h-auto min-h-[42px]` / `min-h-[41px] py-1.5` instead of fixed heights so two-line cells are not clipped; toolbar, view tabs, counts, headers, empty state and footer use `text-foreground/70–75` or full foreground; invisible `before:` pseudo-elements give the 13 px row checkbox and the 16×24 drag handle a ≥ 24×24 px hit area.
   - `src/components/panelo-ui/blocks/dashboard-pages/sixteen/parts.tsx`: `document.body.getBoundingClientRect()` replaces `document.body.offsetHeight;` in `flipTheme` (Oxlint `no-unused-expressions`).
+  - `src/components/panelo-ui/ui/dialog.tsx`, `sheet.tsx`, `button.tsx`, `toggle.tsx`, `tabs.tsx` and `src/components/ui/button.tsx`, `badge.tsx`, `switch.tsx`: `overscroll-contain` on dialog and sheet content; `transition-all` replaced by explicit property lists (Phase 3).
 - **Bklit UI is not installed** (ADR 0007): charts are Panelo `PieChart` plus token-driven SVG/CSS. If you need an interactive Gantt or a gauge, `bunx --bun shadcn@latest add @bklit/gantt-chart` (or `@bklit/gauge-chart`) works because `@bklit` is registered; map its colours to the ALM tokens and expect `motion` (and for the gauge `d3-shape`, `@number-flow/react`) as new dependencies.
 - Installed blocks not imported by the app are reference kit (the dashboard-16 demo page, `tables-1`, `tables-3`, `sidebars-2`, `settings-1`, `sales-chart`, `trends-chart`, `activity-heatmap`). Remove them if you prefer, or reuse them.
 
 ## 8. Design tokens and theme
 
 - All colours live in `src/app/globals.css`: light values in `:root`, dark values in `.dark`. ALM tokens: `--alm-blue #4354d2`, `--alm-teal #2f7d7a`, `--alm-amber #c7883f`, `--alm-green #2f8f6b`, `--alm-navy #161f3e`, `--alm-navy-raised #26375f`, `--alm-ink #101b35`; shadcn tokens (`--background`, `--foreground`, `--card`, `--primary`, `--border`, `--ring`, `--destructive`, `--sidebar*`, `--chart-1…5`) and the Panelo tone tokens (`--tone-*`, `--success`, `--warning`, `--info`) sit beside them.
+- **Links vs fills.** Text links use `text-alm-blue` (`--alm-blue` is `#4354d2` light, `#7f8df2` dark). `--primary` (`#4354d2` light, `#4c5fe0` dark) is a fill token for buttons and active pills; as text in dark mode it measures only 3.26–3.56:1, so never use `text-primary` for links or inline text.
+- **Destructive token.** `--destructive` is `#b42318` light and `#f28b82` dark (5.5:1 and 6.1:1 on their tinted backgrounds). The earlier `#c93a34` / `#e56862` failed 4.5:1; do not bring them back.
 - Components read tokens (`var(--alm-teal)`, `bg-card`, `text-muted-foreground`), never raw hex — the pills in `item-meta.tsx` take tone variables. Outside the Panelo blocks, the only literal colours are the brand mark (`public/logo.svg`, `src/app/icon.svg`), the avatar palette in `person-avatar.tsx` and the small project-tile gradient in `app-shell.tsx`.
 - Theme mechanism: the `dark` class on `<html>`. `src/app/layout.tsx` applies it before first paint from `localStorage["panelo:theme"]`; `flipTheme`/`ThemeToggle` in `parts.tsx` and `applyTheme` in `settings-view.tsx` write the same key and `colorScheme`. Light is the default when nothing is stored. If you add `next-themes`, point both places at it and keep the key or migrate it.
 - Dark mode is a full second palette (deep navy surfaces, same accent and status families), not an automatic inversion.
 
-## 9. Scripts and checks
+## 9. Interaction and accessibility conventions
+
+Phase 3 ran the `better-interface` review and fixed ten HIGH and six MEDIUM findings (record: `docs/reviews/2026-12-27-phase-3-better-interface.md`; rules: `docs/adr/0008-phase-3-interface-review-fixes.md`). Keep these when you change the shell, tables and forms:
+
+- **Reduced motion is global.** `src/app/globals.css` holds `@media (prefers-reduced-motion: reduce)` setting animation and transition durations to 0.01 ms, iteration count 1, no delay and `scroll-behavior: auto` for every element and pseudo-element. New motion inherits it; do not remove the block.
+- **Dialogs stay mounted.** Keep `<Dialog open={…} onOpenChange={…}>` mounted and render the form body as a child only while open (`{open ? <…Form onClose={…} /> : null}`) so fields reset on close; do not put native `autoFocus` on dialog inputs. UI SDK focuses the first field on open and restores focus to the trigger on `Escape`. The five dialogs follow this: New project (`app-shell.tsx`), New document (`documents-view.tsx`), Invite member (`access-view.tsx`), New release (`releases-view.tsx`), Delete item (`item-form-view.tsx`).
+- **Route changes move scroll and focus.** `AppShell` scrolls `<main>` to top and focuses the new `<h1>` on every `pathname` change (adding `tabindex="-1"`; `main:focus, h1:focus { outline: none }` in `globals.css`). Keep this effect when you refactor navigation or add another `<main>`.
+- **Table rows have two paths.** `RecordsTable` opens a row on click for pointer users, but each view puts a real `<Link>` to `/items/[key]` (item lists, Activity) or a `<button type="button">` that opens the sheet (Acceptance tests, Documents, Impact and sign-offs) in the title cell, with `stopPropagation` and a `focus-visible` ring. Every new table needs that keyboard path.
+- **One `<h1>` per screen.** `PageHeader` renders it; tables on pages that already have one pass `headingLevel="h2"` to `RecordsTable` (Documents, Access, Impact and sign-offs).
+- **Target size.** Interactive controls are at least 24×24 px. The row checkbox (13 px) and drag handle (16×24) reach it through invisible `before:` pseudo-element hit areas; rectangle-based audits do not see them, so keep them when restyling. Standalone links keep `h-6` / `h-7` or `py-1`.
+- **Small screens.** "New project" is icon-only below `sm` (keep `aria-label="New project"` and the `hidden sm:inline` text). On `/admin`, the roles matrix is stacked role cards below `sm`, and from `sm` up a table inside a `tabIndex={0}` scroll region with `overscroll-contain`.
+- **Modals contain scroll; transitions name their properties.** `DialogContent` and `SheetContent` use `overscroll-contain`; shared buttons, toggles, tabs, badges and switches use explicit transition property lists instead of `transition-all`.
+
+## 10. Scripts and checks
 
 Before you call a change done:
 
@@ -172,7 +188,9 @@ bun run lat:check    # knowledge graph stays valid
 
 Then run `bun run dev` and look at the screens you touched (see the checklist below). A `bun run check -- --fix` pass fixes formatting and safe lint findings automatically.
 
-## 10. Known limitations and deferred work
+Phase 3's automated audit — headless Chrome/CDP over 22 URLs × 3 configurations (light 1440×900, dark 1440×900, light 320×800) checking rendered contrast, accessible names, labelled fields, target sizes, 320 px overflow, alt text, `aria-hidden` focusables and the heading outline, plus keyboard walks — was temporary and lives outside the repository. Repeat a similar pass after UI changes; real screen readers, physical touch devices, explicit 200 % browser zoom, RTL and Firefox/Safari were not covered by it.
+
+## 11. Known limitations and deferred work
 
 - **Single project, flat routes.** No `/projects/[id]` segment, no workspace switching; the sidebar project switcher and `New project` are cosmetic (ADR 0006).
 - **No persistence.** In-memory state resets on reload; only `panelo:theme` survives. No database, no auth, no API routes, no server actions, no `fetch`.
@@ -181,9 +199,10 @@ Then run `bun run dev` and look at the screens you touched (see the checklist be
 - **Charts.** Trends on `/charts` are deterministic period presets ending on the live value; the defect series is a preset dataset; the releases roadmap is CSS (no pan, zoom or dependencies). Bklit is not installed (ADR 0007). `/charts` is the only analytics screen; there is no per-sprint velocity history.
 - **Tables.** `RecordsTable` screens keep their own bounded scroll area (`h-[calc(100svh-120px)] min-h-[560px]`); with long lists, server-side pagination will need a new prop on the patched table.
 - **Releases and sprints** cannot be edited or deleted, and sprints cannot be created; sign-offs cannot be created from the UI.
-- **Tests.** No automated test runner is configured; `bun run check`, `build` and `lat:check` are the only gates. Phase 2 was verified manually (headless Chrome screenshots and scripted interactions).
+- **Tests.** No automated test runner is configured; `bun run check`, `build` and `lat:check` are the only gates. Phase 2 and Phase 3 were verified manually (headless Chrome screenshots, scripted interactions and the Phase 3 audit recorded in `docs/reviews/2026-12-27-phase-3-better-interface.md`).
+- **Accessibility coverage.** Verified with headless Chrome and the accessibility tree only: real screen readers (NVDA, VoiceOver), physical touch devices, explicit browser 200 % zoom, RTL and Firefox/Safari remain unverified. Low-contrast-free results and clean heading outlines are recorded for the 66 audited page-configurations, not guaranteed for new screens.
 
-## 11. QA checklist for future changes
+## 12. QA checklist for future changes
 
 - [ ] `bun run check`, `bun run build`, `bun run lat:check` pass.
 - [ ] The screen holds in its four states: populated, empty (no rows / no results / no match with a way out), loading (skeleton where async will arrive), error (message + recovery); unknown item keys show the in-app `Item not found`.
@@ -192,5 +211,7 @@ Then run `bun run dev` and look at the screens you touched (see the checklist be
 - [ ] Both themes: check light and dark, contrast of body/muted text and pills, theme toggle and `/settings` stay in sync.
 - [ ] Worst-case data: long titles, one-letter names, long emails, emoji, zero items, large counts (consider `/break-ui`).
 - [ ] Destructive actions (delete item) still confirm; new mutations show a toast and land in the activity log.
+- [ ] New dialogs keep the `<Dialog>` root mounted, unmount only the form child on close and avoid native `autoFocus`; new tables give the title cell a real `<Link>` or `<button>` beside the row click; pages keep a single `<h1>` (`headingLevel="h2"` on `RecordsTable` when `PageHeader` already renders one).
 - [ ] New or changed route documented in `docs/SCREENS.md`; changed behaviour reflected in `lat.md/screens.md`; decisions recorded in a new ADR in `docs/adr/`.
-- [ ] Colour changes go through `src/app/globals.css` tokens, never a component-local hex.
+- [ ] Colour changes go through `src/app/globals.css` tokens, never a component-local hex; text links use `text-alm-blue`, destructive text uses `--destructive`; new motion works with the global reduced-motion reset.
+- [ ] After a `shadcn add --overwrite`, re-apply the `RecordsTable` and Panelo primitive patches listed in `docs/SCREENS.md` (including the invisible ≥ 24 px hit areas that rectangle-based audits do not see).

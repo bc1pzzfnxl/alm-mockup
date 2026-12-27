@@ -132,7 +132,7 @@ export function SettingsView() {
                       aria-hidden
                       className={cn(
                         "grid size-8 shrink-0 place-items-center rounded-lg",
-                        checked ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground",
+                        checked ? "bg-primary/12 text-alm-blue" : "bg-muted text-muted-foreground",
                       )}
                     >
                       <Icon className="size-4" />

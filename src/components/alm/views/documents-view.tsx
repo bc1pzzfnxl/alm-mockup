@@ -72,7 +72,23 @@ function KindTile({ className }: { className?: string }) {
 }
 
 /** Dialog that records a new document in the in-memory store; it starts at revision v1. */
-function NewDocumentDialog({ onClose }: { onClose: () => void }) {
+function NewDocumentDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        {open ? <NewDocumentForm onClose={() => onOpenChange(false)} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NewDocumentForm({ onClose }: { onClose: () => void }) {
   const { addDocument } = useApp();
   const [name, setName] = useState("");
   const [kind, setKind] = useState<DocumentRecord["kind"]>("Markdown");
@@ -92,85 +108,82 @@ function NewDocumentDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>New document</DialogTitle>
-          <DialogDescription>
-            Attach a document to Mistral. It is saved as revision v1 under your name.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <>
+      <DialogHeader>
+        <DialogTitle>New document</DialogTitle>
+        <DialogDescription>
+          Attach a document to Mistral. It is saved as revision v1 under your name.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="document-name">
+            Name <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id="document-name"
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Impact analysis — Release 1.4"
+            aria-required="true"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "document-name-error" : undefined}
+          />
+          {error ? (
+            <p id="document-name-error" className="text-[12px] text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="document-name">
-              Name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="document-name"
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="Impact analysis — Release 1.4"
-              aria-required="true"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "document-name-error" : undefined}
-              autoFocus
-            />
-            {error ? (
-              <p id="document-name-error" className="text-[12px] text-destructive">
-                {error}
-              </p>
-            ) : null}
+            <Label htmlFor="document-kind">Kind</Label>
+            <Select
+              value={kind}
+              onValueChange={(value) => value && setKind(value as DocumentRecord["kind"])}
+            >
+              <SelectTrigger id="document-kind">
+                <SelectValue>{kind}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {DOCUMENT_KINDS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="document-kind">Kind</Label>
-              <Select
-                value={kind}
-                onValueChange={(value) => value && setKind(value as DocumentRecord["kind"])}
-              >
-                <SelectTrigger id="document-kind">
-                  <SelectValue>{kind}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {DOCUMENT_KINDS.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="document-section">Section</Label>
-              <Select value={section} onValueChange={(value) => value && setSection(value)}>
-                <SelectTrigger id="document-section">
-                  <SelectValue>{section}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {DOCUMENT_SECTIONS.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="document-section">Section</Label>
+            <Select value={section} onValueChange={(value) => value && setSection(value)}>
+              <SelectTrigger id="document-section">
+                <SelectValue>{section}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {DOCUMENT_SECTIONS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+        </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit">Create document</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Create document</Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
 
@@ -201,14 +214,21 @@ export function DocumentsView() {
         cell: (row) => (
           <div className="flex min-w-0 items-center gap-2.5">
             <KindTile />
-            <span className="flex min-w-0 flex-col">
-              <span className="text-[13px] leading-4 font-medium break-words text-foreground">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setSelectedId(row.id);
+              }}
+              className="-my-1 flex min-w-0 cursor-pointer flex-col rounded-sm py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="text-[13px] leading-4 font-medium break-words text-foreground transition-colors hover:text-alm-blue">
                 {row.name}
               </span>
               <span className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
                 Revision {row.revision}
               </span>
-            </span>
+            </button>
           </div>
         ),
         sortValue: (row) => row.name,
@@ -317,6 +337,7 @@ export function DocumentsView() {
 
         <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
           <RecordsTable<DocumentRow>
+            headingLevel="h2"
             title="All documents"
             description="Specifications, plans, baselines and records attached to Mistral. Open a row to view details or download a copy."
             rows={rows}
@@ -400,7 +421,7 @@ export function DocumentsView() {
         </SheetContent>
       </Sheet>
 
-      {creating ? <NewDocumentDialog onClose={() => setCreating(false)} /> : null}
+      <NewDocumentDialog open={creating} onOpenChange={setCreating} />
     </>
   );
 }

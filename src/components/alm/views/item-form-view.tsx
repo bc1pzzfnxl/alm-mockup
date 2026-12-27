@@ -315,7 +315,7 @@ export function ItemFormView({
                 id="item-title"
                 value={draft.title}
                 onChange={(event) => set("title", event.target.value)}
-                placeholder="Short, action-oriented summary"
+                placeholder="e.g. Add revision history to item details"
                 aria-required="true"
                 aria-invalid={errors.title ? true : undefined}
                 aria-describedby={errors.title ? "item-title-error" : undefined}
@@ -333,7 +333,7 @@ export function ItemFormView({
                 id="item-content"
                 value={draft.content}
                 onChange={(event) => set("content", event.target.value)}
-                placeholder="Describe the item, its scope and the expected outcome."
+                placeholder="e.g. Show every revision with its author, date and reason, newest first."
                 rows={5}
               />
               <p className="text-[12px] leading-4 text-muted-foreground">
@@ -458,7 +458,7 @@ export function ItemFormView({
                 id="item-reason"
                 value={draft.reason}
                 onChange={(event) => set("reason", event.target.value)}
-                placeholder="Why is this item being created or changed?"
+                placeholder="e.g. Clarify scope after the sprint review"
                 aria-required="true"
                 aria-invalid={errors.reason ? true : undefined}
                 aria-describedby={errors.reason ? "item-reason-error" : "item-reason-hint"}
@@ -634,8 +634,8 @@ export function ItemFormView({
       </div>
 
       {/* Delete confirmation */}
-      {confirmDelete && existing ? (
-        <Dialog open onOpenChange={(open) => (open ? undefined : setConfirmDelete(false))}>
+      {existing ? (
+        <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>Delete {existing.key}?</DialogTitle>

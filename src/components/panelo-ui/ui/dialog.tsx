@@ -71,7 +71,7 @@ function DialogContent({
       <DialogOverlay className={overlayClassName} />
       <DialogContentPrimitive
         className={cn(
-          "bg-popover text-popover-foreground fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto rounded-xl p-6 ring-1 ring-foreground/10 outline-none transition-[opacity,scale] duration-200 data-closed:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg",
+          "bg-popover text-popover-foreground fixed inset-0 z-50 m-auto grid h-fit max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] gap-4 overflow-y-auto overscroll-contain rounded-xl p-6 ring-1 ring-foreground/10 outline-none transition-[opacity,scale] duration-200 data-closed:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 sm:max-w-lg",
           className,
         )}
         {...props}

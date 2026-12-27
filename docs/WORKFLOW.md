@@ -18,14 +18,14 @@ Chaque phase se termine par un livrable vérifiable. Les commandes sont données
 
 ## Vue d'ensemble
 
-| Phase                          | Objectif                                                                    | Livrable                                                                                                              | Statut                                                          |
-| ------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                           | Terminé                                                         |
-| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes            | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`) |
-| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | 20 routes statiques + `/items/[key]` (26 pages d'items) + 404, store en mémoire, `docs/SCREENS.md`, `docs/HANDOFF.md` | Terminé                                                         |
-| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW, puis les corrections                                                    | Prochaine étape                                                 |
-| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Corrections, revue `code-review`, `retro`, ADR et docs à jour                                                         | En continu                                                      |
-| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                                     | `docs/HANDOFF.md` livré                                         |
+| Phase                          | Objectif                                                                    | Livrable                                                                                                              | Statut                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **0 — Cadrage**                | Comprendre les captures, trancher les décisions, corriger les idées fausses | `GLOSSARY.md`, ADR 0001 à 0006, ce document                                                                           | Terminé                                                                                         |
+| **1 — Socle technique**        | Poser l'application, les outils et le thème                                 | Next.js 16 + Bun, shadcn sur UI SDK, pzz et Vite+, blocs Panelo gratuits, tokens ALM, vérifications vertes            | Terminé (détails dans `README.md`, `AGENTS.md`, `package.json`)                                 |
+| **2 — Écrans & composants**    | Construire les routes et les écrans à partir de blocs existants             | 20 routes statiques + `/items/[key]` (26 pages d'items) + 404, store en mémoire, `docs/SCREENS.md`, `docs/HANDOFF.md` | Terminé                                                                                         |
+| **3 — Revue better-interface** | Relire l'interface avec un œil neuf et des règles précises                  | Un rapport unique classé HIGH / MEDIUM / LOW (18 constats), corrections appliquées, ADR 0008                          | Terminé (rapport `docs/reviews/2026-12-27-phase-3-better-interface.md`, corrections appliquées) |
+| **4 — Itération**              | Corriger les cas limites, reviewer le code, améliorer l'environnement       | Corrections, revue `code-review`, `retro`, ADR et docs à jour                                                         | Prochaine étape                                                                                 |
+| **5 — Transmission à ton ami** | Rendre le projet reprenable sans son auteur                                 | `docs/HANDOFF.md`, `docs/SCREENS.md`, ce document                                                                     | `docs/HANDOFF.md` livré                                                                         |
 
 ## Phase 0 — Cadrage
 
@@ -281,6 +281,14 @@ En pratique : on garde les primitives UI SDK installées avec Panelo, on ne les 
 4. À chaque fois, **préférer la correction la moins chère** : supprimer, utiliser la plateforme, réutiliser l'existant du projet, corriger la valeur, et en dernier recours ajouter.
 5. Relancer les vérifications (`bun run check`, `bun run typecheck`, `bun run build`) et refaire relire le même périmètre. Le rapport sert de périmètre de correction.
 
+### Ce qui a été livré en Phase 3
+
+- **Méthode** : les sept skills de domaine chargées dans l'ordre (accessibilité, mise en page, rédaction, typographie, couleurs, UI, mouvement), puis consolidées avec l'échelle de sévérité et le format de `better-interface` ; audit automatisé headless Chrome/CDP sur le build de production (`bun run start`), 22 URL (20 routes statiques + `/items/TA-15A` + `/missing-page`) × 3 configurations (clair 1440×900, sombre 1440×900, clair 320×800) = 66 page-configurations ; parcours clavier (16 arrêts sur `/`, 44 sur `/items/new` et `/board`), captures clair/sombre, mobile 390×844 et 320×800.
+- **Résultat** : 10 constats `HIGH` (tous déclencheurs d'escalade), 6 `MEDIUM`, 2 `LOW` assumés (échelle typographique dense de Panelo, deux familles d'icônes) ; les 16 constats `HIGH` et `MEDIUM` sont corrigés et revérifiés. Non vérifié : lecteurs d'écran réels, appareils tactiles physiques, zoom navigateur 200 % explicite, RTL, Firefox et Safari.
+- **Corrections clés** : cellules de titre de tableau devenues de vrais liens ou boutons (le clic sur la ligne reste pour la souris) ; liens texte en `text-alm-blue` (jamais `--primary`, trop sombre en thème sombre) ; contrastes de `RecordsTable`, des libellés de groupes de la sidebar, de la timeline des releases, du fil d'Ariane et du token `--destructive` (`#b42318` clair / `#f28b82` sombre) ; reset global `prefers-reduced-motion` ; dialogues toujours montés (racine contrôlée, formulaire enfant démonté à la fermeture, pas d'`autoFocus` natif) ; défilement et focus gérés au changement de route ; cibles ≥ 24 px (zones de clic invisibles en pseudo-élément `before:`) ; `aria-label` de « Go to… » aligné sur son libellé visible ; un seul `h1` par écran (`headingLevel="h2"`) ; débordement à 320 px corrigé (bouton « New project » en icône sous `sm`, matrice des rôles en cartes sous `sm`) ; `overscroll-contain` et `transition-all` remplacés ; placeholders transformés en exemples réalistes.
+- **Livrables** : le rapport complet dans `docs/reviews/2026-12-27-phase-3-better-interface.md` (périmètre, couverture, 18 constats, faux positifs, vérifications, verdict `Approve`) et les décisions durables dans `docs/adr/0008-phase-3-interface-review-fixes.md` ; les patrons à réutiliser sont résumés dans `docs/SCREENS.md` (« Interaction and accessibility patterns ») et `docs/HANDOFF.md` (§9).
+- **Vérifié après correction** : 66 page-configurations, 0 erreur de page, 0 échec de contraste, 0 débordement horizontal, 0 contrôle sans nom, 0 élément focalisable en `aria-hidden`, plans de titres propres ; `bun run check` (123 fichiers, 0 erreur), `bun run build`, `bun run lat:check`. Les scripts d'audit étaient temporaires, hors dépôt ; aucun test navigateur automatisé n'est versionné.
+
 ## Phase 4 — Itération
 
 ### ask-emil : le routeur pour choisir la bonne skill
@@ -313,6 +321,7 @@ Il faut fournir le **point fixe** et la **source de la spec** (issue, fichier de
 | Quand                                               | Quoi mettre à jour                                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Une décision structurante change                    | Un **nouvel ADR** qui remplace l'ancien (on ne réécrit pas un ADR accepté en silence) |
+| Une revue d'interface est menée                     | Un compte rendu dans `docs/reviews/`, et un ADR si des décisions durables en sortent  |
 | Un terme métier ou outil apparaît ou change de sens | `GLOSSARY.md`                                                                         |
 | Une route, un composant ou un branchement change    | `docs/SCREENS.md`                                                                     |
 | Le déroulé ou une commande de référence change      | Ce document                                                                           |
@@ -325,6 +334,7 @@ Il faut fournir le **point fixe** et la **source de la spec** (issue, fichier de
 1. `docs/HANDOFF.md` : ce que tu reçois, ce qui est simulé, comment brancher ton backend, ce qu'il reste à faire.
 2. `docs/SCREENS.md` : pour chaque route, les composants, les données du seed lues et le branchement prévu.
 3. `GLOSSARY.md` et les ADR pour le vocabulaire et le pourquoi des choix.
+4. `docs/reviews/2026-12-27-phase-3-better-interface.md` : la revue d'interface de la Phase 3, ses constats et les conventions à préserver (résumées dans `docs/HANDOFF.md` §9 et `docs/adr/0008-phase-3-interface-review-fixes.md`).
 
 ### Ce qui est simulé
 

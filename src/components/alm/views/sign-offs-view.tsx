@@ -69,9 +69,16 @@ export function SignOffsView() {
             <span className="font-mono text-[11px] leading-4 text-muted-foreground">
               {row.itemKey}
             </span>
-            <span className="text-[13px] leading-4 font-medium break-words text-foreground">
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setSelectedId(row.id);
+              }}
+              className="-my-1 cursor-pointer rounded-sm py-1 text-left text-[13px] leading-4 font-medium break-words text-foreground transition-colors outline-none hover:text-alm-blue focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {row.title}
-            </span>
+            </button>
           </div>
         ),
         sortValue: (row) => row.itemKey,
@@ -215,6 +222,7 @@ export function SignOffsView() {
 
         <div className="overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
           <RecordsTable<SignOffRow>
+            headingLevel="h2"
             title="Sign-off requests"
             description="Changes waiting for a reviewer decision, with the impact they carry. Open a request to approve or reject it."
             rows={rows}
@@ -317,7 +325,7 @@ export function SignOffsView() {
                         id="decision-note"
                         value={note}
                         onChange={(event) => setNote(event.target.value)}
-                        placeholder="Explain the decision for the change history."
+                        placeholder="e.g. Reviewed the impact with QA; approved for 1.4."
                         rows={3}
                       />
                     </div>

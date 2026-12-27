@@ -184,7 +184,7 @@ export function AdminView() {
             </div>
             <Link
               href="/access"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md text-[13px] font-medium text-primary underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md text-[13px] font-medium text-alm-blue underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               Manage access
               <ArrowRight aria-hidden className="size-3.5" />
@@ -223,7 +223,47 @@ export function AdminView() {
             What each access role can do in Mistral.
           </p>
 
-          <div className="mt-4 overflow-x-auto">
+          <ul className="mt-4 flex flex-col gap-3 sm:hidden">
+            {ACCESS_ROLES.map((role) => (
+              <li key={role} className="rounded-lg border border-border/70 p-3">
+                <p className="text-[13px] font-semibold text-foreground">{role}</p>
+                <ul className="mt-2 flex flex-col gap-1.5">
+                  {CAPABILITIES.map((row) => {
+                    const allowed = row.allowed.includes(role);
+                    return (
+                      <li key={row.capability} className="flex items-center gap-2 text-[12.5px]">
+                        {allowed ? (
+                          <CircleCheck
+                            aria-hidden
+                            className="size-4 shrink-0"
+                            style={{ color: "var(--alm-green)" }}
+                          />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className="grid size-4 shrink-0 place-items-center text-muted-foreground"
+                          >
+                            —
+                          </span>
+                        )}
+                        <span className={allowed ? "text-foreground" : "text-muted-foreground"}>
+                          {row.capability}
+                        </span>
+                        <span className="sr-only">{allowed ? "Allowed" : "Not allowed"}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+
+          <div
+            className="mt-4 hidden overflow-x-auto overscroll-contain sm:block"
+            tabIndex={0}
+            role="region"
+            aria-label="Roles and permissions table"
+          >
             <table className="w-full min-w-[520px] border-collapse text-left text-[12.5px]">
               <caption className="sr-only">Capabilities allowed for each access role</caption>
               <thead>

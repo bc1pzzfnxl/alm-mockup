@@ -39,7 +39,23 @@ const ACCESS_TONE = "var(--alm-blue)";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Dialog that invites a member to the Atlas workspace with one access role. */
-function InviteMemberDialog({ onClose }: { onClose: () => void }) {
+function InviteMemberDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        {open ? <InviteMemberForm onClose={() => onOpenChange(false)} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function InviteMemberForm({ onClose }: { onClose: () => void }) {
   const { inviteMember } = useApp();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<AccessRole>("Author");
@@ -61,68 +77,65 @@ function InviteMemberDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Invite member</DialogTitle>
-          <DialogDescription>
-            Invite a teammate to Atlas. They get one access role in Mistral.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invite-email">
-              Email <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="invite-email"
-              type="email"
-              value={email}
-              onChange={(event) => {
-                setEmail(event.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="name@atlas.test"
-              autoComplete="off"
-              aria-required="true"
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? "invite-email-error" : undefined}
-              autoFocus
-            />
-            {error ? (
-              <p id="invite-email-error" className="text-[12px] text-destructive">
-                {error}
-              </p>
-            ) : null}
-          </div>
+    <>
+      <DialogHeader>
+        <DialogTitle>Invite member</DialogTitle>
+        <DialogDescription>
+          Invite a teammate to Atlas. They get one access role in Mistral.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="invite-email">
+            Email <span className="text-destructive">*</span>
+          </Label>
+          <Input
+            id="invite-email"
+            type="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="name@atlas.test"
+            autoComplete="off"
+            aria-required="true"
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? "invite-email-error" : undefined}
+          />
+          {error ? (
+            <p id="invite-email-error" className="text-[12px] text-destructive">
+              {error}
+            </p>
+          ) : null}
+        </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="invite-role">Role</Label>
-            <Select value={role} onValueChange={(value) => value && setRole(value as AccessRole)}>
-              <SelectTrigger id="invite-role">
-                <SelectValue>
-                  <TonePill tone={ACCESS_TONE}>{role}</TonePill>
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {ACCESS_ROLES.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    <TonePill tone={ACCESS_TONE}>{option}</TonePill>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="invite-role">Role</Label>
+          <Select value={role} onValueChange={(value) => value && setRole(value as AccessRole)}>
+            <SelectTrigger id="invite-role">
+              <SelectValue>
+                <TonePill tone={ACCESS_TONE}>{role}</TonePill>
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {ACCESS_ROLES.map((option) => (
+                <SelectItem key={option} value={option}>
+                  <TonePill tone={ACCESS_TONE}>{option}</TonePill>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit">Send invitation</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Send invitation</Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
 
@@ -228,6 +241,7 @@ export function AccessView() {
 
         <div className="h-[calc(100svh-120px)] min-h-[560px] overflow-hidden rounded-xl border border-border/70 bg-card text-card-foreground shadow-xs">
           <RecordsTable<PersonRow>
+            headingLevel="h2"
             title="All members"
             description="People in the Atlas workspace and what they can do in Mistral. Filter by role or search by name and email."
             rows={rows}
@@ -240,7 +254,7 @@ export function AccessView() {
         </div>
       </div>
 
-      {inviting ? <InviteMemberDialog onClose={() => setInviting(false)} /> : null}
+      <InviteMemberDialog open={inviting} onOpenChange={setInviting} />
     </>
   );
 }

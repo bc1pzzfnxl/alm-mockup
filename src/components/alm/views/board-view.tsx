@@ -91,7 +91,7 @@ function BoardCard({ item }: { item: Item }) {
       <h3 className="mt-2">
         <Link
           href={`/items/${encodeURIComponent(item.key)}`}
-          className="line-clamp-2 rounded-sm text-[13px] leading-5 font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+          className="line-clamp-2 rounded-sm py-0.5 text-[13px] leading-5 font-medium text-foreground transition-colors outline-none hover:text-alm-blue focus-visible:ring-2 focus-visible:ring-ring"
         >
           {item.title}
         </Link>

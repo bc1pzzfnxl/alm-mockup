@@ -122,7 +122,7 @@
   --muted-foreground: #5e6b84;
   --accent: #eceefd;
   --accent-foreground: #2a3aa8;
-  --destructive: #c93a34;
+  --destructive: #b42318;
   --border: #e3e7f1;
   --input: #d9dfec;
   --ring: #4354d2;
@@ -203,7 +203,7 @@
   --muted-foreground: #9aa7c2;
   --accent: #1e2c55;
   --accent-foreground: #dce3ff;
-  --destructive: #e56862;
+  --destructive: #f28b82;
   --border: #243258;
   --input: #2c3b64;
   --ring: #7f8df2;
@@ -263,5 +263,24 @@
   }
   html {
     @apply font-sans;
+  }
+  /* Route changes move focus to the new screen's heading (see AppShell); headings are not controls. */
+  main:focus,
+  h1:focus {
+    outline: none;
+  }
+}
+
+/* Respect the reader's reduced-motion preference for every CSS transition and animation,
+   including the Panelo UI and shadcn primitives. Opacity fades stay instant instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -171,7 +171,7 @@ function ReleaseTimeline({
                       style={{ left: `${todayLeft}%` }}
                     />
                     <div
-                      className="absolute top-1/2 z-10 flex h-7 -translate-y-1/2 items-center overflow-hidden rounded-md text-[11px] font-semibold whitespace-nowrap text-white shadow-xs"
+                      className="absolute top-1/2 z-10 flex h-7 -translate-y-1/2 items-center overflow-hidden rounded-md shadow-xs"
                       style={{
                         left: `${left}%`,
                         width: `${width}%`,
@@ -198,9 +198,6 @@ function ReleaseTimeline({
                           }}
                         />
                       ) : null}
-                      {width > 16 ? (
-                        <span className="relative z-10 truncate px-2">{release.version}</span>
-                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -213,7 +210,23 @@ function ReleaseTimeline({
   );
 }
 
-function NewReleaseDialog({ onClose }: { onClose: () => void }) {
+function NewReleaseDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        {open ? <NewReleaseForm onClose={() => onOpenChange(false)} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NewReleaseForm({ onClose }: { onClose: () => void }) {
   const { addRelease, releases } = useApp();
   const [version, setVersion] = useState("");
   const [name, setName] = useState("");
@@ -244,84 +257,81 @@ function NewReleaseDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>New release</DialogTitle>
-          <DialogDescription>
-            Plan a version of Mistral. It starts today and runs to the target date you choose.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="release-version">Version</Label>
-              <Input
-                id="release-version"
-                value={version}
-                onChange={(event) => setVersion(event.target.value)}
-                placeholder="1.6"
-                aria-invalid={errors.version ? true : undefined}
-                aria-describedby={errors.version ? "release-version-error" : undefined}
-                autoFocus
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="release-name">Name</Label>
-              <Input
-                id="release-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Audit trail"
-                aria-invalid={errors.name ? true : undefined}
-                aria-describedby={errors.name ? "release-name-error" : undefined}
-              />
-            </div>
-          </div>
-          {errors.version ? (
-            <p id="release-version-error" className="-mt-2 text-[12px] text-destructive">
-              {errors.version}
-            </p>
-          ) : null}
-          {errors.name ? (
-            <p id="release-name-error" className="-mt-2 text-[12px] text-destructive">
-              {errors.name}
-            </p>
-          ) : null}
+    <>
+      <DialogHeader>
+        <DialogTitle>New release</DialogTitle>
+        <DialogDescription>
+          Plan a version of Mistral. It starts today and runs to the target date you choose.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="release-theme">Theme</Label>
+            <Label htmlFor="release-version">Version</Label>
             <Input
-              id="release-theme"
-              value={theme}
-              onChange={(event) => setTheme(event.target.value)}
-              placeholder="What does this release focus on?"
+              id="release-version"
+              value={version}
+              onChange={(event) => setVersion(event.target.value)}
+              placeholder="1.6"
+              aria-invalid={errors.version ? true : undefined}
+              aria-describedby={errors.version ? "release-version-error" : undefined}
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="release-date">Target date</Label>
+            <Label htmlFor="release-name">Name</Label>
             <Input
-              id="release-date"
-              type="date"
-              value={endDate}
-              onChange={(event) => setEndDate(event.target.value)}
-              aria-invalid={errors.endDate ? true : undefined}
-              aria-describedby={errors.endDate ? "release-date-error" : undefined}
+              id="release-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Audit trail"
+              aria-invalid={errors.name ? true : undefined}
+              aria-describedby={errors.name ? "release-name-error" : undefined}
             />
-            {errors.endDate ? (
-              <p id="release-date-error" className="text-[12px] text-destructive">
-                {errors.endDate}
-              </p>
-            ) : null}
           </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit">Plan release</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+        {errors.version ? (
+          <p id="release-version-error" className="-mt-2 text-[12px] text-destructive">
+            {errors.version}
+          </p>
+        ) : null}
+        {errors.name ? (
+          <p id="release-name-error" className="-mt-2 text-[12px] text-destructive">
+            {errors.name}
+          </p>
+        ) : null}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="release-theme">Theme</Label>
+          <Input
+            id="release-theme"
+            value={theme}
+            onChange={(event) => setTheme(event.target.value)}
+            placeholder="e.g. Audit trail and baseline export"
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="release-date">Target date</Label>
+          <Input
+            id="release-date"
+            type="date"
+            value={endDate}
+            onChange={(event) => setEndDate(event.target.value)}
+            aria-invalid={errors.endDate ? true : undefined}
+            aria-describedby={errors.endDate ? "release-date-error" : undefined}
+          />
+          {errors.endDate ? (
+            <p id="release-date-error" className="text-[12px] text-destructive">
+              {errors.endDate}
+            </p>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Plan release</Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
 
@@ -402,7 +412,7 @@ export function ReleasesView() {
         })}
       </section>
 
-      {creating ? <NewReleaseDialog onClose={() => setCreating(false)} /> : null}
+      <NewReleaseDialog open={creating} onOpenChange={setCreating} />
     </div>
   );
 }

@@ -55,7 +55,7 @@ function SheetContent({
       />
       <DrawerContent
         className={cn(
-          "bg-popover text-popover-foreground bg-clip-padding flex h-full flex-col shadow-lg outline-none",
+          "bg-popover text-popover-foreground bg-clip-padding flex h-full flex-col overscroll-contain shadow-lg outline-none",
           className,
         )}
         {...props}

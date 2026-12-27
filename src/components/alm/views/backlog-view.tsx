@@ -75,7 +75,7 @@ function BacklogRow({ item, sprints }: { item: Item; sprints: Sprint[] }) {
       <Link
         href={`/items/${encodeURIComponent(item.key)}`}
         title={item.title}
-        className="min-w-0 flex-1 truncate rounded-sm text-[13px] font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        className="min-w-0 flex-1 truncate rounded-sm py-1 text-[13px] font-medium text-foreground transition-colors outline-none hover:text-alm-blue focus-visible:ring-2 focus-visible:ring-ring"
       >
         {item.title}
       </Link>

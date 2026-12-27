@@ -58,9 +58,13 @@ export function ItemsListView({ type }: { type: ItemType }) {
         width: 260,
         cell: (row) => (
           <div className="flex min-w-0 flex-col py-0.5">
-            <span className="text-[13px] leading-5 font-medium break-words text-foreground">
+            <Link
+              href={`/items/${encodeURIComponent(row.key)}`}
+              onClick={(event) => event.stopPropagation()}
+              className="-my-0.5 cursor-pointer rounded-sm py-0.5 text-left text-[13px] leading-5 font-medium break-words text-foreground transition-colors outline-none hover:text-alm-blue focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {row.title}
-            </span>
+            </Link>
             <span className="mt-0.5 font-mono text-[11px] leading-4 text-muted-foreground">
               {row.key}
             </span>

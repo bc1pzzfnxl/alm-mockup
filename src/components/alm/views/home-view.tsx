@@ -151,14 +151,14 @@ export function HomeView() {
             <Panel className="flex flex-col p-5">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="flex items-center gap-2 text-[13px] font-semibold text-foreground">
-                  <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-alm-blue">
                     <Target aria-hidden className="size-4" />
                   </span>
                   Active sprint
                 </h2>
                 <Link
                   href="/backlog"
-                  className="inline-flex items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline"
+                  className="inline-flex h-6 items-center gap-1 rounded-sm text-[12.5px] font-medium text-alm-blue hover:underline"
                 >
                   Backlog
                   <ArrowRight aria-hidden className="size-3.5" />
@@ -192,7 +192,7 @@ export function HomeView() {
                       <span className="w-[52px] shrink-0 font-mono text-[11.5px] text-muted-foreground">
                         {item.key}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium transition-colors group-hover:text-primary">
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium transition-colors group-hover:text-alm-blue">
                         {item.title}
                       </span>
                       <StatusPill status={item.status} className="hidden sm:inline-flex" />
@@ -247,7 +247,7 @@ export function HomeView() {
               </h2>
               <Link
                 href="/activity"
-                className="inline-flex items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline"
+                className="inline-flex h-6 items-center gap-1 rounded-sm text-[12.5px] font-medium text-alm-blue hover:underline"
               >
                 Activity log
                 <ArrowRight aria-hidden className="size-3.5" />
@@ -339,7 +339,7 @@ export function HomeView() {
             </ul>
             <Link
               href="/access"
-              className="mt-4 inline-flex items-center gap-1 rounded-sm text-[12.5px] font-medium text-primary hover:underline"
+              className="mt-4 inline-flex h-6 items-center gap-1 rounded-sm text-[12.5px] font-medium text-alm-blue hover:underline"
             >
               Access
               <ArrowRight aria-hidden className="size-3.5" />
@@ -396,7 +396,7 @@ export function HomeView() {
               </span>
               <Link
                 href="/releases"
-                className="inline-flex items-center gap-1 rounded-sm font-medium text-primary hover:underline"
+                className="inline-flex h-6 items-center gap-1 rounded-sm font-medium text-alm-blue hover:underline"
               >
                 Releases
                 <ArrowRight aria-hidden className="size-3.5" />

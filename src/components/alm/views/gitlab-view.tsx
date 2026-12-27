@@ -14,7 +14,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 const REPO_TONE = "var(--alm-amber)";
 
 const ITEM_LINK =
-  "rounded-sm font-mono text-[11.5px] text-primary underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "inline-flex h-6 items-center rounded-sm font-mono text-[11.5px] text-alm-blue underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 /** GitLab: repositories with their open merge requests, then the recent commit feed. */
 export function GitLabView() {

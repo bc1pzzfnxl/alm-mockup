@@ -30,7 +30,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { toast } from "sonner";
 
 import {
@@ -205,7 +205,7 @@ function SidebarContent({
             </DropdownMenuLabel>
             {projects.map((entry) => (
               <DropdownMenuItem key={entry.id} onClick={() => switchProject(entry)}>
-                <span className="grid size-5 shrink-0 place-items-center rounded-md bg-primary/12 text-[10px] font-bold text-primary">
+                <span className="grid size-5 shrink-0 place-items-center rounded-md bg-primary/12 text-[10px] font-bold text-alm-blue">
                   {entry.name.slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{entry.name}</span>
@@ -260,7 +260,7 @@ function SidebarContent({
           <div key={group.label}>
             <p
               className={cn(
-                "px-2.5 pt-3 pb-1 text-[10.5px] leading-4 font-semibold tracking-[0.13em] text-white/35 uppercase",
+                "px-2.5 pt-3 pb-1 text-[10.5px] leading-4 font-semibold tracking-[0.13em] text-white/60 uppercase",
                 collapsed && "sr-only",
               )}
             >
@@ -374,7 +374,23 @@ function SidebarContent({
 
 /* ------------------------------ New project ------------------------------- */
 
-function NewProjectDialog({ onClose }: { onClose: () => void }) {
+function NewProjectDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        {open ? <NewProjectForm onClose={() => onOpenChange(false)} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function NewProjectForm({ onClose }: { onClose: () => void }) {
   const { addProject } = useApp();
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
@@ -398,73 +414,70 @@ function NewProjectDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>New project</DialogTitle>
-          <DialogDescription>
-            Create a project in the {`Atlas`} workspace. You can rename it or change its key later.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-project-name">Project name</Label>
-            <Input
-              id="new-project-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Aurora"
-              aria-invalid={errors.name ? true : undefined}
-              aria-describedby={errors.name ? "new-project-name-error" : undefined}
-              autoFocus
-            />
-            {errors.name ? (
-              <p id="new-project-name-error" className="text-[12px] text-destructive">
-                {errors.name}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-project-key">Key</Label>
-            <Input
-              id="new-project-key"
-              value={key}
-              onChange={(event) => setKey(event.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-              placeholder="AUR"
-              maxLength={4}
-              className="w-32 font-mono tracking-wider uppercase"
-              aria-invalid={errors.key ? true : undefined}
-              aria-describedby={errors.key ? "new-project-key-error" : "new-project-key-hint"}
-            />
-            {errors.key ? (
-              <p id="new-project-key-error" className="text-[12px] text-destructive">
-                {errors.key}
-              </p>
-            ) : (
-              <p id="new-project-key-hint" className="text-[12px] text-muted-foreground">
-                Used as the item key prefix, for example AUR-12.
-              </p>
-            )}
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-project-description">Description</Label>
-            <Textarea
-              id="new-project-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="What does this project deliver?"
-              rows={3}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
-            </Button>
-            <Button type="submit">Create project</Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <DialogHeader>
+        <DialogTitle>New project</DialogTitle>
+        <DialogDescription>
+          Create a project in the {`Atlas`} workspace. You can rename it or change its key later.
+        </DialogDescription>
+      </DialogHeader>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="new-project-name">Project name</Label>
+          <Input
+            id="new-project-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="e.g. Aurora"
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "new-project-name-error" : undefined}
+          />
+          {errors.name ? (
+            <p id="new-project-name-error" className="text-[12px] text-destructive">
+              {errors.name}
+            </p>
+          ) : null}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="new-project-key">Key</Label>
+          <Input
+            id="new-project-key"
+            value={key}
+            onChange={(event) => setKey(event.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
+            placeholder="AUR"
+            maxLength={4}
+            className="w-32 font-mono tracking-wider uppercase"
+            aria-invalid={errors.key ? true : undefined}
+            aria-describedby={errors.key ? "new-project-key-error" : "new-project-key-hint"}
+          />
+          {errors.key ? (
+            <p id="new-project-key-error" className="text-[12px] text-destructive">
+              {errors.key}
+            </p>
+          ) : (
+            <p id="new-project-key-hint" className="text-[12px] text-muted-foreground">
+              Used as the item key prefix, for example AUR-12.
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="new-project-description">Description</Label>
+          <Textarea
+            id="new-project-description"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="e.g. Customer onboarding workspace"
+            rows={3}
+          />
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit">Create project</Button>
+        </DialogFooter>
+      </form>
+    </>
   );
 }
 
@@ -490,6 +503,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRoute = useRef(true);
+
+  // On client-side navigation: scroll the new screen to the top and move focus to its heading,
+  // so keyboard and screen-reader users start at the new content instead of the old trigger.
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false;
+      return;
+    }
+    const main = mainRef.current;
+    if (!main) return;
+    main.scrollTo({ top: 0 });
+    const heading = main.querySelector<HTMLElement>("h1");
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+    } else {
+      main.focus({ preventScroll: true });
+    }
+  }, [pathname]);
 
   const activeItemType = useMemo<ItemType | null>(() => {
     if (!pathname.startsWith("/items/") || pathname === "/items/new") return null;
@@ -543,7 +578,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          aria-label="Go to pages, items and actions"
+          aria-label="Go to… — search pages, items and actions"
           aria-haspopup="dialog"
           aria-keyshortcuts="Meta+K Control+K"
           className="flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border/70 bg-muted/50 text-[13px] text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card sm:ms-3 sm:h-9 sm:w-full sm:max-w-[360px] sm:flex-1 sm:justify-start sm:px-3"
@@ -564,10 +599,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ShieldCheck aria-hidden className="size-4 text-muted-foreground" />
             Administration
           </Link>
-          <Button size="sm" className="h-8 px-3" onClick={() => setNewProjectOpen(true)}>
+          <Button
+            size="sm"
+            className="h-8 px-2 sm:px-3"
+            onClick={() => setNewProjectOpen(true)}
+            aria-label="New project"
+          >
             <Plus aria-hidden className="size-3.5" />
-            <span className="max-sm:hidden">New project</span>
-            <span className="sm:hidden">Project</span>
+            <span className="hidden sm:inline">New project</span>
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -624,7 +663,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Main scroll area */}
-        <main id="main-content" className="min-w-0 flex-1 overflow-y-auto bg-background">
+        <main
+          ref={mainRef}
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 overflow-y-auto bg-background"
+        >
           <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             {children}
           </div>
@@ -722,7 +766,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Command>
       </CommandDialog>
 
-      {newProjectOpen ? <NewProjectDialog onClose={() => setNewProjectOpen(false)} /> : null}
+      <NewProjectDialog open={newProjectOpen} onOpenChange={setNewProjectOpen} />
     </div>
   );
 }
