@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -18,6 +18,14 @@ export const metadata: Metadata = {
     template: "%s · ALM",
   },
   description: "Application lifecycle management workspace for the Mistral project.",
+};
+
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1226" },
+  ],
 };
 
 const themeScript = `try{if(localStorage.getItem("panelo:theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}`;

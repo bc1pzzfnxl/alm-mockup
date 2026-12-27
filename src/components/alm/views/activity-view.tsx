@@ -113,7 +113,9 @@ export function ActivityView() {
           return (
             <span className="flex min-w-0 items-center gap-2">
               <PersonAvatar seed={actor.email} size={22} />
-              <span className="truncate text-[13px] text-foreground">{actor.name}</span>
+              <span title={actor.name} className="truncate text-[13px] text-foreground">
+                {actor.name}
+              </span>
             </span>
           );
         },

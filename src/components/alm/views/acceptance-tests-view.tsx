@@ -107,7 +107,9 @@ export function AcceptanceTestsView() {
           return (
             <span className="flex min-w-0 items-center gap-2">
               <PersonAvatar seed={owner.email} size={22} />
-              <span className="truncate text-[13px] text-foreground">{owner.name}</span>
+              <span title={owner.name} className="truncate text-[13px] text-foreground">
+                {owner.name}
+              </span>
             </span>
           );
         },

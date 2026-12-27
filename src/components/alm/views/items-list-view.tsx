@@ -114,7 +114,9 @@ export function ItemsListView({ type }: { type: ItemType }) {
           return (
             <span className="flex min-w-0 items-center gap-2">
               <PersonAvatar seed={person.email} size={22} />
-              <span className="truncate text-[13px] text-foreground">{person.name}</span>
+              <span title={person.name} className="truncate text-[13px] text-foreground">
+                {person.name}
+              </span>
             </span>
           );
         },
@@ -133,7 +135,9 @@ export function ItemsListView({ type }: { type: ItemType }) {
         header: "Sprint",
         width: 160,
         cell: (row) => (
-          <span className="truncate text-[13px] text-muted-foreground">{sprintName(row)}</span>
+          <span title={sprintName(row)} className="truncate text-[13px] text-muted-foreground">
+            {sprintName(row)}
+          </span>
         ),
         sortValue: (row) => sprintName(row),
         filter: {

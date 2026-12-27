@@ -28,6 +28,7 @@ import {
   activeSprint,
   countByStatus,
   countByType,
+  formatNumber,
   progressOf,
   requirementCoverage,
   sprintItems,
@@ -111,7 +112,7 @@ export function HomeView() {
       >
         <StatCard
           label="Requirements"
-          value={typeCounts.requirement}
+          value={formatNumber(typeCounts.requirement)}
           icon={FileText}
           tone="var(--alm-blue)"
           href="/requirements"
@@ -119,7 +120,7 @@ export function HomeView() {
         />
         <StatCard
           label="Tasks"
-          value={typeCounts.task}
+          value={formatNumber(typeCounts.task)}
           icon={ListTodo}
           tone="var(--alm-teal)"
           href="/tasks"
@@ -128,7 +129,7 @@ export function HomeView() {
         />
         <StatCard
           label="Defects"
-          value={typeCounts.defect}
+          value={formatNumber(typeCounts.defect)}
           icon={Bug}
           tone="var(--alm-amber)"
           href="/defects"
@@ -136,7 +137,7 @@ export function HomeView() {
         />
         <StatCard
           label="Test cases"
-          value={typeCounts["test-case"]}
+          value={formatNumber(typeCounts["test-case"])}
           icon={FlaskConical}
           tone="var(--alm-green)"
           href="/test-cases"
@@ -174,7 +175,8 @@ export function HomeView() {
               <div className="mt-4 flex items-center justify-between gap-2 text-[12.5px]">
                 <span className="font-medium">{sprintProgress.percent}% complete</span>
                 <span className="text-muted-foreground">
-                  {sprintProgress.done} of {sprintProgress.total} items done
+                  {sprintProgress.done} of {sprintProgress.total}{" "}
+                  {sprintProgress.total === 1 ? "item" : "items"} done
                 </span>
               </div>
               <ProgressBar
@@ -187,6 +189,7 @@ export function HomeView() {
                   <li key={item.key}>
                     <Link
                       href={`/items/${encodeURIComponent(item.key)}`}
+                      title={item.title}
                       className="group flex items-center gap-2.5 py-2.5 outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="w-[52px] shrink-0 font-mono text-[11.5px] text-muted-foreground">
@@ -213,7 +216,18 @@ export function HomeView() {
 
             {/* Requirement status + coverage */}
             <Panel className="flex flex-col p-5">
-              <PieChart data={pieData} title="Requirements by status" />
+              {pieData.length > 0 ? (
+                <PieChart data={pieData} title="Requirements by status" />
+              ) : (
+                <div>
+                  <h2 className="text-base leading-6 font-medium tracking-tight">
+                    Requirements by status
+                  </h2>
+                  <p className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center text-[13px] text-muted-foreground">
+                    No requirements yet. Create one to see the breakdown here.
+                  </p>
+                </div>
+              )}
               <div className="mt-auto border-t border-border/70 pt-4">
                 <div className="flex items-center justify-between gap-2 text-[12.5px]">
                   <span className="font-medium">Coverage by passing tests</span>
@@ -232,7 +246,9 @@ export function HomeView() {
                   label="Requirement coverage"
                 />
                 <p className="mt-2 text-[12px] leading-4 text-muted-foreground">
-                  {coverage.uncovered.length} requirements still need a passing acceptance test.
+                  {coverage.uncovered.length === 0
+                    ? "Every requirement is covered by a passing acceptance test."
+                    : `${coverage.uncovered.length} requirement${coverage.uncovered.length === 1 ? "" : "s"} still ${coverage.uncovered.length === 1 ? "needs" : "need"} a passing acceptance test.`}
                 </p>
               </div>
             </Panel>
@@ -323,11 +339,11 @@ export function HomeView() {
             </h2>
             <ul className="mt-4 flex flex-col gap-3.5">
               {people.map((person) => (
-                <li key={person.id} className="flex items-center gap-3">
-                  <PersonAvatar seed={person.email} size={32} />
+                <li key={person.id} className="flex items-start gap-3">
+                  <PersonAvatar seed={person.email} size={32} className="mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] leading-4 font-medium">{person.name}</p>
-                    <p className="mt-0.5 truncate text-[11.5px] leading-4 text-muted-foreground">
+                    <p className="text-[13px] leading-4 font-medium break-words">{person.name}</p>
+                    <p className="mt-0.5 text-[11.5px] leading-4 break-all text-muted-foreground">
                       {person.email}
                     </p>
                   </div>
@@ -376,13 +392,16 @@ export function HomeView() {
               </div>
               <div>
                 <p className="text-[11px] font-medium text-muted-foreground">Days left</p>
-                <p className="mt-0.5 text-[13px] font-medium">{daysToRelease} days</p>
+                <p className="mt-0.5 text-[13px] font-medium">
+                  {daysToRelease} {daysToRelease === 1 ? "day" : "days"}
+                </p>
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between gap-2 text-[12.5px]">
               <span className="font-medium">Release scope</span>
               <span className="text-muted-foreground">
-                {releaseProgress.done} of {releaseProgress.total} items done
+                {releaseProgress.done} of {releaseProgress.total}{" "}
+                {releaseProgress.total === 1 ? "item" : "items"} done
               </span>
             </div>
             <ProgressBar

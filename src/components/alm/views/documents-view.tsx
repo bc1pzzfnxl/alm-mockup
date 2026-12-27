@@ -250,7 +250,11 @@ export function DocumentsView() {
         id: "section",
         header: "Section",
         width: 140,
-        cell: (row) => <span className="truncate text-[13px] text-foreground">{row.section}</span>,
+        cell: (row) => (
+          <span title={row.section} className="truncate text-[13px] text-foreground">
+            {row.section}
+          </span>
+        ),
         sortValue: (row) => row.section,
         filter: {
           options: sections.map((section) => ({ id: section, label: section })),
@@ -267,7 +271,9 @@ export function DocumentsView() {
           return (
             <span className="flex min-w-0 items-center gap-2">
               <PersonAvatar seed={author.email} size={22} />
-              <span className="truncate text-[13px] text-foreground">{author.name}</span>
+              <span title={author.name} className="truncate text-[13px] text-foreground">
+                {author.name}
+              </span>
             </span>
           );
         },

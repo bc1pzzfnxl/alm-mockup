@@ -200,7 +200,18 @@ export function ChartsView() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Panel className="flex flex-col p-5">
-          <PieChart data={pieData} title="Requirements by status" />
+          {pieData.length > 0 ? (
+            <PieChart data={pieData} title="Requirements by status" />
+          ) : (
+            <div>
+              <h2 className="text-base leading-6 font-medium tracking-tight">
+                Requirements by status
+              </h2>
+              <p className="mt-4 rounded-lg border border-dashed border-border px-4 py-8 text-center text-[13px] text-muted-foreground">
+                No requirements yet. Create one to see the breakdown here.
+              </p>
+            </div>
+          )}
           <div className="mt-auto border-t border-border/70 pt-4">
             <div className="flex items-center justify-between gap-2 text-[12.5px]">
               <span className="font-medium">Coverage by passing tests</span>

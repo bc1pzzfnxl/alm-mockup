@@ -188,7 +188,10 @@ function SidebarContent({
             {collapsed ? null : (
               <>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[13.5px] leading-4 font-semibold text-white">
+                  <span
+                    title={project.name}
+                    className="block truncate text-[13.5px] leading-4 font-semibold text-white"
+                  >
                     {project.name}
                   </span>
                   <span className="mt-0.5 block truncate text-[11px] leading-4 text-white/50">
@@ -208,7 +211,9 @@ function SidebarContent({
                 <span className="grid size-5 shrink-0 place-items-center rounded-md bg-primary/12 text-[10px] font-bold text-alm-blue">
                   {entry.name.slice(0, 1)}
                 </span>
-                <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                <span title={entry.name} className="min-w-0 flex-1 truncate">
+                  {entry.name}
+                </span>
                 {entry.id === project.id ? (
                   <span className="text-[11px] text-muted-foreground">Current</span>
                 ) : null}
@@ -546,7 +551,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-svh flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
@@ -729,7 +734,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   >
                     <TypeIcon aria-hidden className="size-4 text-muted-foreground" />
                     <span className="font-mono text-[12px] text-muted-foreground">{item.key}</span>
-                    <span className="truncate">{item.title}</span>
+                    <span title={item.title} className="truncate">
+                      {item.title}
+                    </span>
                     <CommandShortcut>{meta.label}</CommandShortcut>
                   </CommandItem>
                 );
